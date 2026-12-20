@@ -1,26 +1,22 @@
 import DefaultTheme from 'vitepress/theme'  
 
-import { TkCataloguePage } from "vitepress-theme-teek";         // 目录页
-
 import giscusTalk from 'vitepress-plugin-comment-with-giscus';  // giscusTalk:评论系统
 import { NProgress } from 'nprogress-v2/dist/index.js'          // 进度条
 import 'nprogress-v2/dist/index.css'    // 样式
 import 'virtual:group-icons.css'        //代码组样式
 import './style/index.css'              //自定义样式
 import { h } from 'vue'                 // h函数
-import { Theme, useData , useRoute } from 'vitepress'           // 导航功能
+import { useData, useRoute } from 'vitepress'                  // 导航功能
 import mediumZoom from 'medium-zoom';             // mediumZoom
 import { onMounted, watch, nextTick } from 'vue'; //图片缩放功能
 import "vitepress-markdown-timeline/dist/theme/index.css";
 interface EnhanceAppContext {
   app: App
   router: Router
-  siteData: any
 }
 import type { App } from 'vue'                    //用于注册全局组件
 import type { Router } from 'vitepress'
 
-import Teek from "vitepress-theme-teek";
 import "vitepress-theme-teek/index.css";          //引入Teek主题组件       
 // 组件
 import MNavLinks from './components/MNavLinks.vue' //导航
@@ -30,19 +26,17 @@ import ArticleMetadata from "./components/ArticleMetadata.vue" //字数阅读时
 import Linkcard from "./components/Linkcard.vue" //链接卡片
 import MyLayout from "./components/MyLayout.vue" //视图过渡
 import fluidborder from "./components/fluidborder.vue" //流体边框仅用于演示
-import backtotop from "./components/backtotop.vue" //返回顶部
 
 // 不蒜子
 import { inBrowser } from 'vitepress'
 import busuanzi from 'busuanzi.pure.js'
-import bsz from "./components/bsz.vue"
 
 // 彩虹背景动画样式
 let homePageStyle: HTMLStyleElement | undefined
 
 export default {
   extends: DefaultTheme,
-  enhanceApp({ app, router, siteData }: EnhanceAppContext) {
+  enhanceApp({ app, router }: EnhanceAppContext) {
     // 注册全局组件
     app.component('MNavLinks' , MNavLinks) //导航
     app.component('update' , update) // 更新
@@ -85,12 +79,6 @@ export default {
     if (frontmatter.value?.layoutClass) {
       props.class = frontmatter.value.layoutClass
     }
-
-    // return h(DefaultTheme.Layout, props, {
-    //   'layout-bottom': () => h(bsz), //不蒜子layout-bottom插槽
-    //   'doc-footer-before': () => h(backtotop), // 返回顶部doc-footer-before插槽
-    //   'layout-top': () => h(notice), // 公告layout-top插槽
-    // })
 
     return h(MyLayout,props)
   },

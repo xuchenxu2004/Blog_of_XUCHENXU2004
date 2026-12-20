@@ -6,7 +6,6 @@ import vitepressProtectPlugin from "vitepress-protect-plugin"
 
 import { groupIconMdPlugin, groupIconVitePlugin, localIconLoader } from 'vitepress-plugin-group-icons'
 import { MermaidMarkdown, MermaidPlugin } from 'vitepress-plugin-mermaid';
-import { withMermaid } from 'vitepress-plugin-mermaid'
 
 // Teek 主题引入
 import { defineTeekConfig } from "vitepress-theme-teek/config";
@@ -187,6 +186,9 @@ export default defineConfig({
   },
 
   vite: {
+    build: {
+      chunkSizeWarningLimit: 600,
+    },
     plugins: [
       vitepressProtectPlugin({
         disableF12: true, // 禁用F12开发者模式
