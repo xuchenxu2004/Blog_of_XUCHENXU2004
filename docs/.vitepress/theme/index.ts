@@ -24,8 +24,6 @@ import Teek from "vitepress-theme-teek";
 import "vitepress-theme-teek/index.css";          //引入Teek主题组件       
 // 组件
 import MNavLinks from './components/MNavLinks.vue' //导航
-import HomeUnderline from "./components/HomeUnderline.vue" // 首页下划线
-import confetti from "./components/confetti.vue" // 五彩纸屑
 import update from "./components/update.vue" // 更新时间
 import xgplayer from "./components/xgplayer.vue" //西瓜播放器
 import ArticleMetadata from "./components/ArticleMetadata.vue" //字数阅读时间
@@ -33,8 +31,6 @@ import Linkcard from "./components/Linkcard.vue" //链接卡片
 import MyLayout from "./components/MyLayout.vue" //视图过渡
 import fluidborder from "./components/fluidborder.vue" //流体边框仅用于演示
 import backtotop from "./components/backtotop.vue" //返回顶部
-import MouseClick from "./components/MouseClick.vue"
-import MouseFollower from "./components/MouseFollower.vue"
 
 // 不蒜子
 import { inBrowser } from 'vitepress'
@@ -49,8 +45,6 @@ export default {
   enhanceApp({ app, router, siteData }: EnhanceAppContext) {
     // 注册全局组件
     app.component('MNavLinks' , MNavLinks) //导航
-    app.component('HomeUnderline' , HomeUnderline) // 首页下划线
-    app.component('confetti' , confetti) // 五彩纸屑
     app.component('update' , update) // 更新
     app.component('xgplayer' , xgplayer) //西瓜播放器
     app.component('ArticleMetadata' , ArticleMetadata) //字数阅读时间
