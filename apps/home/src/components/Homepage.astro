@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import SiteHeader from './SiteHeader.astro';
+import WallpaperControl from './WallpaperControl.vue';
+import GreetingAvatar from './GreetingAvatar.vue';
+import SnowEffect from './SnowEffect.vue';
+import BackToTop from './BackToTop.vue';
+import LinkCard from './LinkCard.astro';
+import TechnologyBadge from './TechnologyBadge.astro';
+import { copy, site, pagePath, getInterests, type Locale } from '../lib/site';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = copy[lang];
+const aboutUrl = pagePath(lang, 'about');
+const introParts = t.aboutIntro.split(t.aboutHighlight);
+const interests = getInterests(lang);
+---
+<BaseLayout lang={lang}>
+  <SiteHeader lang={lang}/>
+  <main id="main">
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <SnowEffect client:load lang={lang}/>
+      <div class="hero-inner">
+        <GreetingAvatar client:load lang={lang}/>
+        <h1 id="hero-title">{t.greetingPrefix}<span class="hero-name">{site.name}.</span></h1>
+        <p class="hero-tagline">{t.tagline}</p>
+        <p class="hero-intro">{t.heroIntro}</p>
+        <div class="hero-actions">
+          <a href={site.knowledge || '#space'} class="hero-button primary">{t.knowledge}<Icon name="arrow" size={18}/></a>
+          <a href={aboutUrl} class="hero-button secondary">{t.about}<Icon name="right" size={18}/></a>
+        </div>
+        <a class="hero-social" href={site.github} aria-label="GitHub"><Icon name="github" size={20}/><span>GitHub</span></a>
+      </div>
+      <div class="hero-bottom">
+        <a class="scroll-link" href="#about"><span>{t.scroll}</span><Icon name="down" size={18}/></a>
+        <WallpaperControl client:load lang={lang}/>
+      </div>
+    </section>
+
+    <div class="content-shell">
+      <section id="about" class="section wrap">
+        <div class="section-heading"><h2>{t.aboutTitle}</h2></div>
+        <div class="about-grid">
+          <a class="glass-card intro-card link-card-interactive" href={aboutUrl}>
+            <div class="card-icon"><Icon name="spark" size={22}/></div>
+            <h3>{t.greeting}</h3><p>{introParts.length === 2 ? <>{introParts[0]}<mark class="text-marker">{t.aboutHighlight}</mark>{introParts[1]}</> : t.aboutIntro}</p>
+            <span class="text-link intro-card-action">{t.moreAbout}<Icon name="right" size={18}/></span>
+          </a>
+          <article class="glass-card learning-card">
+            <div class="card-icon"><Icon name="book" size={22}/></div>
+            <h3>{t.learning}</h3><p>{t.learningText}</p>
+          </article>
+          <article class="glass-card current-card">
+            <div class="card-icon"><Icon name="code" size={22}/></div>
+            <h3>{t.now}</h3><p>{t.nowText}</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="space" class="section wrap">
+        <div class="section-heading"><h2>{t.spaceTitle}</h2><p>{t.spaceText}</p></div>
+        <div class="space-grid">
+          <LinkCard title={t.knowledgeTitle} description={t.knowledgeText} icon="book" href={site.knowledge} action={t.enterKnowledge} status={site.knowledge ? undefined : t.knowledgeStatus} class="space-knowledge" />
+          <LinkCard title={t.blogTitle} description={t.blogText} icon="pen" href={site.blog} action={t.enterBlog} status={site.blog ? undefined : t.knowledgeStatus} class="space-blog" />
+          <LinkCard title={t.infoTitle} description={t.infoText} icon="archive" href={site.info} action={t.enterInfo} status={site.info ? undefined : t.knowledgeStatus} class="space-info" />
+          <LinkCard title="GitHub" description={t.githubText} icon="github" href={site.github} action={t.visitGithub} class="space-github" />
+        </div>
+      </section>
+
+      <section id="projects" class="section wrap">
+        <div class="section-heading"><h2>{t.projectsTitle}</h2></div>
+        <article class="glass-card project-card">
+          <div class="project-thumbnail" aria-hidden="true"><span>{site.name}<span class="avatar-dot">.</span></span></div>
+          <div class="project-content"><h3>{t.projectTitle}</h3><p>{t.projectText}</p><div class="stack"><TechnologyBadge name="Astro" color="astro"/><TechnologyBadge name="Vue" color="vue"/><TechnologyBadge name="TypeScript" color="typescript"/></div></div>
+          <a class="text-link" href={site.source}>{t.source}<Icon name="arrow" size={18}/></a>
+        </article>
+      </section>
+
+      <section id="life" class="section wrap">
+        <div class="section-heading"><h2>{t.lifeTitle}</h2><p>{t.lifeText}</p></div>
+        <div class="life-grid">
+          {interests.map(item => <article class="glass-card life-card"><div class="card-icon"><Icon name={item.icon} size={24}/></div><h3>{item.title}</h3><p>{item.text}</p></article>)}
+        </div>
+      </section>
+      <section id="contact" class="section wrap contact-section">
+        <div><h2>{t.contactTitle}</h2><p>{t.contactText}</p></div>
+        <a class="contact-link" href={site.github}><Icon name="github"/><span>GitHub</span><Icon name="arrow" size={16}/></a>
+      </section>
+      <footer class="site-footer wrap"><span>© {new Date().getFullYear()} {site.name}</span><a href="#home">{t.top}<Icon name="up" size={16}/></a></footer>
+    </div>
+  </main>
+  <BackToTop client:idle lang={lang}/>
+</BaseLayout>

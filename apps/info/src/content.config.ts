@@ -1,0 +1,18 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const resources = defineCollection({
+  loader: glob({pattern: '**/*.md', base: './src/content/resources'}),
+  schema: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    url: z.url().refine(url=>['http:','https:'].includes(new URL(url).protocol), '仅允许 HTTP 或 HTTPS 来源链接'),
+    category: z.string().min(1),
+    tags: z.array(z.string()).default([]),
+    added: z.coerce.date(),
+    publication: z.enum(['draft','published','archived']).optional(),
+    published: z.boolean().default(false),
+  }),
+});
+export const collections = {resources};

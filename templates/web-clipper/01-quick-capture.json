@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "0.1.0",
+  "behavior": "create",
+  "noteNameFormat": "{{date|date:\"YYYY-MM-DD\"}} - {{title}}",
+  "path": "00-Inbox",
+  "properties": [
+    {
+      "name": "title",
+      "value": "{{title}}",
+      "type": "text"
+    },
+    {
+      "name": "description",
+      "value": "{{description}}",
+      "type": "text"
+    },
+    {
+      "name": "url",
+      "value": "{{url}}",
+      "type": "text"
+    },
+    {
+      "name": "captured",
+      "value": "{{date|date:\"YYYY-MM-DD\"}}",
+      "type": "date"
+    },
+    {
+      "name": "type",
+      "value": "文章",
+      "type": "text"
+    },
+    {
+      "name": "tags",
+      "value": "web-clipper",
+      "type": "multitext"
+    },
+    {
+      "name": "status",
+      "value": "unread",
+      "type": "text"
+    },
+    {
+      "name": "publish_to",
+      "value": "private",
+      "type": "text"
+    }
+  ],
+  "triggers": [],
+  "name": "Xu. 快速收藏",
+  "noteContentFormat": "## 为什么收藏\n\n## 网页选段（私人）\n\n{{selection}}\n\n## 我的理解与疑问\n\n## 后续处理\n\n"
+}

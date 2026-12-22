@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 .temp/
 .cache/
 dist/
@@ -6,3 +6,22 @@ dist/
 *.log
 
 /docs/.vitepress/cache/
+
+# Local staging area for articles awaiting reorganization.
+/content-staging/
+
+# Private capture and local app caches — never publish these directories.
+/private-inbox/
+**/.astro/
+**/.vitepress/cache/
+
+# Private temporary media exports (originals never enter Git)
+/media-staging/
+
+# Local generated artwork originals and credentials; publish only reviewed copies.
+/generated_images/
+
+# Local environment configuration; keep example files for documentation.
+.env
+.env.*
+!.env.example

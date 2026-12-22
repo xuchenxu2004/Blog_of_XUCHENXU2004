@@ -1,0 +1,61 @@
+---
+import { copy, site, wallpapers, pagePath, type Locale, type Page } from '../lib/site';
+import '../styles/global.css';
+import '../styles/enhancements.css';
+interface Props { lang: Locale; page?: Page }
+const { lang, page = 'home' } = Astro.props;
+const t = copy[lang];
+const title = page === 'home' ? t.title : t.aboutTitle + ' · ' + site.name;
+const description = page === 'home' ? t.description : t.aboutIntro;
+const zhPath = pagePath('zh-CN', page);
+const enPath = pagePath('en', page);
+const firstWallpaper = wallpapers[0];
+const wallpaperOptions = wallpapers.map(({ id, src, position }) => ({ id, src, position }));
+---
+<!doctype html>
+<html lang={lang} data-theme="system" data-wallpaper={firstWallpaper.id} style={{ "--wallpaper-image": firstWallpaper.src ? `url("${firstWallpaper.src}")` : "none", "--wallpaper-position": firstWallpaper.position }}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#243b49" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="alternate" hreflang="zh-CN" href={zhPath} />
+    <link rel="alternate" hreflang="en" href={enPath} />
+    <link rel="alternate" hreflang="x-default" href={zhPath} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {page === 'home' && firstWallpaper.src && <link rel="preload" as="image" href={firstWallpaper.src} />}
+    <title>{title}</title>
+    <script define:vars={{ wallpaperOptions, zhPath, enPath }}>
+      try {
+        const theme = localStorage.getItem('xu-home-theme');
+        if (['system', 'light', 'dark'].includes(theme)) document.documentElement.dataset.theme = theme;
+        const wallpaper = localStorage.getItem('xu-home-wallpaper');
+        const selected = wallpaperOptions.find(item => item.id === wallpaper);
+        if (selected) {
+          document.documentElement.dataset.wallpaper = selected.id;
+          document.documentElement.style.setProperty('--wallpaper-image', selected.src ? `url("${selected.src}")` : 'none');
+          document.documentElement.style.setProperty('--wallpaper-position', selected.position);
+        }
+        if (zhPath === '/' && location.pathname === zhPath && localStorage.getItem('xu-home-lang') === 'en') {
+          location.replace(enPath + location.search + location.hash);
+        }
+      } catch { /* Preferences are optional. */ }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <slot />
+    <script>
+      document.querySelectorAll<HTMLAnchorElement>('[data-language]').forEach(link => {
+        link.addEventListener('click', () => {
+          try { localStorage.setItem('xu-home-lang', link.dataset.language ?? 'zh-CN'); } catch { /* optional preference */ }
+          if (location.hash) link.href = link.pathname + location.hash;
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+export async function getStaticPaths(){
+  return (await getCollection('posts', post=>!post.data.draft && (post.data.publication === undefined || post.data.publication === 'published'))).map(post=>({params:{id:post.id},props:{post}}));
+}
+interface Props {post:CollectionEntry<'posts'>}
+const {post}=Astro.props;
+const {Content}=await render(post);
+const date=post.data.date.toISOString().slice(0,10);
+---
+<SiteLayout title={post.data.title} description={post.data.description}>
+  <div class="post-body">
+    <a class="return" href="/">‹ 返回博客</a>
+    <article class="card">
+      <div class="meta"><span class="pill">{post.data.category}</span><time datetime={date}>发表于 {date}</time>{post.data.updated&&post.data.updated.toISOString().slice(0,10)!==date&&<time datetime={post.data.updated.toISOString().slice(0,10)}>修订于 {post.data.updated.toISOString().slice(0,10)}</time>}</div>
+      <h1>{post.data.title}</h1>
+      <div class="tags">{post.data.tags.map(tag=><a class="tag" href={'/?tag='+encodeURIComponent(tag)}>{tag}</a>)}</div>
+      <div class="prose"><Content/></div>
+    </article>
+  </div>
+</SiteLayout>

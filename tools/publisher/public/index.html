@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="publisher-token" content="__PUBLISHER_TOKEN__">
+  <title>内容发布台 · Xu.</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="header"><div class="nav"><span class="brand">Xu<span>.</span> <small>内容发布台</small></span><span class="local"><i></i> 仅本机</span></div></header>
+  <main class="shell">
+    <div class="heading">
+      <div><h1>整理与发布</h1><p>从 Obsidian 或其他 Markdown 编辑器导入，审核后写入指定内容目录。</p></div>
+      <div class="heading-actions"><button type="button" class="button" id="new-entry">新建内容</button><button type="button" class="button" id="toggle-articles" aria-expanded="false" aria-controls="articles-panel">文章管理</button><button type="button" class="button" id="toggle-inbox" aria-expanded="false" aria-controls="inbox-panel">查看私人收件箱</button><button type="button" class="button" id="toggle-media" aria-expanded="false" aria-controls="media-panel">图片库</button></div>
+    </div>
+    <section class="panel inbox-panel" id="articles-panel" aria-labelledby="articles-heading" hidden>
+      <div class="section-title"><div><h2 id="articles-heading">文章管理</h2><p class="subtle">管理博客、知识库和精选信息的源码状态与历史版本。</p></div><button type="button" class="button" id="refresh-articles">刷新</button></div>
+      <div class="media-stats" id="article-stats"></div>
+      <div class="media-toolbar">
+        <label class="field">搜索<input id="article-search" type="search" placeholder="标题、分类、标签、文件路径"></label>
+        <label class="field">站点<select id="article-site"><option value="all">全部站点</option><option value="knowledge">知识库</option><option value="blog">博客</option><option value="info">精选信息</option></select></label>
+        <label class="field">发布状态<select id="article-filter"><option value="all">全部状态</option><option value="draft">草稿</option><option value="published">可发布</option><option value="archived">已归档</option></select></label>
+      </div>
+      <p class="subtle inbox-count" id="article-count" role="status">尚未加载。</p>
+      <div class="inbox-list" id="article-list"></div>
+      <div id="article-error" class="error" role="alert" hidden></div>
+      <section id="history-panel" class="history-panel" hidden aria-labelledby="history-heading">
+        <div class="section-title"><div><h3 id="history-heading">历史版本</h3><p class="subtle" id="history-title"></p></div><button type="button" class="text-button" id="close-history">收起历史</button></div>
+        <p class="subtle">保存旧 Markdown 快照；恢复前仍需审核，当前版本也会另存。</p>
+        <div id="history-list" class="inbox-list"></div>
+        <div id="history-error" class="error" role="alert" hidden></div>
+      </section>
+    </section>
+    <section class="panel inbox-panel" id="inbox-panel" aria-labelledby="inbox-heading" hidden>
+      <div class="section-title"><div><h2 id="inbox-heading">私人收件箱</h2><p class="subtle">仅列出已保存在本项目的记录，不读取 Obsidian 原始笔记。</p></div><button class="button" type="button" id="refresh-inbox">刷新</button></div>
+      <div class="inbox-toolbar"><label class="field">搜索<input id="inbox-search" type="search" placeholder="标题、标签、来源网址"></label><label class="field">处理状态<select id="inbox-filter"><option value="active">待处理（未读、整理中）</option><option value="all">全部记录</option><option value="unread">未读</option><option value="reading">整理中</option><option value="processed">已整理</option><option value="archived">已归档</option></select></label></div>
+      <p class="subtle inbox-count" id="inbox-count" role="status">尚未加载记录。</p>
+      <div id="inbox-list" class="inbox-list"></div>
+      <div id="inbox-error" class="error" role="alert" hidden></div>
+    </section>
+    <section class="panel inbox-panel" id="media-panel" aria-labelledby="media-heading" hidden>
+      <div class="section-title"><div><h2 id="media-heading">公开图片库</h2><p class="subtle">仅检查博客与知识库的 public/media，发现未检测到的引用及重复文件；不自动删除。</p></div><button type="button" class="button" id="refresh-media">重新检查</button></div>
+      <div class="media-stats" id="media-stats"></div>
+      <div class="media-toolbar"><label class="field">搜索路径<input id="media-search" type="search" placeholder="文件名、文章短名"></label><label class="field">站点<select id="media-site"><option value="all">全部</option><option value="knowledge">知识库</option><option value="blog">博客</option></select></label><label class="field">检查结果<select id="media-filter"><option value="all">全部</option><option value="undetected">未检测到引用</option><option value="duplicate">内容重复</option><option value="referenced">已检测到引用</option></select></label></div>
+      <p class="subtle inbox-count" id="media-count" role="status">尚未检查。</p>
+      <div id="media-list" class="inbox-list"></div>
+      <div id="media-missing" class="warnings" hidden><strong>需核对的图片路径</strong><ul id="media-missing-list"></ul></div>
+      <div id="media-error" class="error" role="alert" hidden></div>
+    </section>
+    <form id="editor" novalidate>
+      <div class="notice imported-hint" id="import-hint" hidden><span id="import-hint-text"></span><button type="button" class="button" id="use-suggested">切换去向</button></div>
+      <fieldset class="targets" aria-label="内容去向">
+        <legend>内容去向</legend>
+        <label class="target"><input type="radio" name="kind" value="private" checked><span><strong>私人收件箱</strong><small>只保存在本机</small></span></label>
+        <label class="target"><input type="radio" name="kind" value="knowledge"><span><strong>知识库</strong><small>按主题整理</small></span></label>
+        <label class="target"><input type="radio" name="kind" value="blog"><span><strong>博客</strong><small>按日期发表</small></span></label>
+        <label class="target"><input type="radio" name="kind" value="info"><span><strong>精选信息</strong><small>公开资源链接</small></span></label>
+      </fieldset>
+      <div class="workspace">
+        <section class="panel edit">
+          <div class="section-title"><h2>内容编辑</h2><label class="button file-button">导入 Markdown<input id="import" type="file" accept=".md,.markdown,text/markdown,text/plain"></label></div>
+          <p class="subtle" id="import-status">可以选择一篇 Obsidian 笔记，也可以直接填写。</p>
+          <div id="edit-article-hint" class="notice" hidden></div>
+          <div class="fields">
+            <label class="field wide">标题<input id="title" placeholder="文档或资源标题" autocomplete="off" maxlength="180"></label>
+            <label class="field wide">摘要<textarea id="description" rows="2" placeholder="一句话说明内容" maxlength="500"></textarea></label>
+            <div class="field"><div class="inline-label"><label for="slug">文件名 <small>英文短名</small></label><button type="button" class="text-button" id="generate-slug">生成短名</button></div><input id="slug" placeholder="my-first-note" pattern="[a-z0-9][a-z0-9-]{0,79}" autocomplete="off" maxlength="80"></div>
+            <label class="field"><span id="date-label">收集日期</span><input id="date" type="date"></label>
+            <label class="field" id="secondary-date-field" hidden><span id="secondary-date-label">创建日期（可选）</span><input id="secondary-date" type="date"></label>
+            <label class="field wide" id="topic-field" hidden>知识目录<select id="topic"></select></label>
+            <label class="field" id="category-field"><span id="category-label">资源类别</span><input id="category" list="category-options" placeholder="文章" autocomplete="off"><datalist id="category-options"></datalist></label>
+            <label class="field" id="order-field" hidden>同级排序<input id="order" type="number" min="0" max="9999" value="100"></label>
+            <label class="field" id="status-field">处理状态<select id="entry-status"><option value="unread">未读</option><option value="reading">整理中</option><option value="processed">已整理</option><option value="archived">已归档</option></select></label>
+            <label class="field wide" id="publication-field" hidden>发布状态<select id="publication"><option value="draft" selected>草稿 · 不生成公开文章页面</option><option value="published">可发布 · 构建时显示</option><option value="archived">已归档 · 保留源码，不生成页面</option></select><small>源码状态不代表线上部署状态。私人内容请留在私人收件箱。</small></label>
+            <label class="field wide" id="source-field"><span id="source-label">来源网址（可选）</span><input id="url" type="url" placeholder="https://..."></label>
+            <div class="field wide"><label for="tags">标签 <small>逗号分隔，建议 2–5 个</small></label><input id="tags" placeholder="Markdown, 学习" autocomplete="off">
+              <details class="tag-picker"><summary>查找常用与已使用的标签</summary><input id="tag-search" type="search" placeholder="搜索标签" aria-label="搜索可选标签" autocomplete="off"><div class="tag-options" id="tag-options"></div><p class="subtle" id="tag-hint">可以直接输入新标签；已使用次数仅统计可公开内容。</p></details>
+            </div>
+          </div>
+          <div class="field body-field"><div class="inline-label"><label for="body">Markdown 正文</label><button type="button" class="text-button" id="use-template">使用正文模板</button></div><textarea id="body" rows="15" spellcheck="false" placeholder="在这里撰写或导入 Markdown…"></textarea></div>
+          <p class="subtle" id="body-note">私人内容不会进入公开站点。</p>
+          <div id="image-field" class="attachment" hidden>
+            <div class="section-title"><div><h3>图片附件</h3><p class="subtle">仅处理正文引用、且由你亲自选择的图片。</p></div><label class="button file-button">选择图片<input type="file" id="images" multiple accept=".png,.jpg,.jpeg,.gif,.webp"></label></div>
+            <label class="field">图片输出策略<select id="image-profile"><option value="standard">普通文章图 · 1920 px</option><option value="diagram">截图与图表 · 2560 px</option><option value="photography">摄影照片 · 2800 px</option></select></label>
+            <p class="subtle media-selection-note" id="profile-note"></p>
+            <p class="subtle media-selection-note" id="image-count"></p>
+            <ul id="image-list"></ul>
+            <button type="button" class="text-button" id="clear-images" hidden>清空所选图片</button>
+          </div>
+          <button class="button primary" id="preview-button" type="submit">生成审核预览</button>
+          <div id="edit-error" class="error" role="alert" hidden></div>
+        </section>
+        <section class="panel review" aria-labelledby="review-heading">
+          <div class="section-title"><h2 id="review-heading">审核与写入</h2></div>
+          <div id="empty-preview" class="empty">
+            <span class="empty-icon" aria-hidden="true">✓</span>
+            <strong>尚未生成预览</strong><p>填写信息后，检查最终文件内容、目标路径以及引用的图片。</p>
+          </div>
+          <div id="preview" hidden>
+            <div id="visibility" class="notice"></div>
+            <label class="field">目标文件<code id="path"></code></label>
+            <div id="warnings" class="warnings" hidden><strong>请留意</strong><ul id="warnings-list"></ul></div>
+            <div id="asset-preview" hidden><h3>公开图片预览</h3><p class="subtle" id="asset-summary"></p><div id="asset-list" class="asset-grid"></div></div>
+            <label class="field">将保存的 Markdown<pre id="output" tabindex="0"></pre></label>
+            <label class="check"><input type="checkbox" id="reviewed"><span id="review-label">我已确认以上内容及保存位置。</span></label>
+            <label class="check warning-check" id="replace-field" hidden><input type="checkbox" id="replace"><span>确认更新同名文件（旧版本会保存到私人备份目录）。</span></label>
+            <button type="button" id="save" class="button primary" disabled>确认写入</button>
+            <div id="review-error" class="error" role="alert" hidden></div>
+          </div>
+          <div id="saved" class="notice success" role="status" hidden></div>
+          <div id="source-actions" class="source-actions" hidden><p class="subtle" id="source-result">原收件记录仍保留在私人目录。</p><button type="button" class="button" id="mark-processed">将原记录标为已整理</button><p class="subtle" id="source-status" role="status"></p></div>
+          <div id="build-area" hidden>
+            <button type="button" id="build" class="button">验证本地构建</button>
+            <pre id="build-log" hidden></pre>
+            <a id="site-link" class="text-button" href="#" target="_blank" rel="noopener noreferrer">打开站点预览 ↗</a>
+          </div>
+          <div class="privacy"><strong>不会自动上线</strong><p>发布台只写入本地项目。GitHub 提交及 Cloudflare 部署需要另行操作；私人笔记和旧文章不会被扫描或自动导入。</p></div>
+        </section>
+      </div>
+    </form>
+  </main>
+  <footer class="footer">Xu. · 本地内容管理</footer>
+</body>
+</html>

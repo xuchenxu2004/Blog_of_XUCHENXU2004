@@ -1,0 +1,10 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import {getCollection} from 'astro:content';
+const posts=(await getCollection('posts', post=>!post.data.draft && (post.data.publication === undefined || post.data.publication === 'published'))).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
+const years=[...new Set(posts.map(post=>post.data.date.getUTCFullYear()))];
+---
+<SiteLayout title="文章归档">
+  <a class="return" href="/">‹ 返回博客</a><header class="intro"><h1>文章归档</h1><p>共 {posts.length} 篇公开文章</p></header>
+  {years.length ? years.map(year=><section><h2 class="archive-year">{year}</h2><div class="posts">{posts.filter(post=>post.data.date.getUTCFullYear()===year).map(post=><a class="card post-card" href={'/posts/'+post.id+'/'}><div class="meta"><time datetime={post.data.date.toISOString().slice(0,10)}>{post.data.date.toISOString().slice(0,10)}</time><span class="pill">{post.data.category}</span></div><h2>{post.data.title}</h2><p>{post.data.description}</p></a>)}</div></section>) : <div class="empty card">还没有公开文章。</div>}
+</SiteLayout>

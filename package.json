@@ -22,13 +22,31 @@
     "vitepress-plugin-mermaid": "^2.0.17",
     "vitepress-protect-plugin": "^1.0.6",
     "vitepress-theme-teek": "^1.5.4",
-    "vue": "^3.5.27"
+    "vue": "^3.5.27",
+    "@vitejs/plugin-vue": "5.2.4",
+    "vite": "5.4.21"
   },
   "type": "module",
   "scripts": {
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "home:dev": "pnpm --dir apps/home dev",
+    "home:build": "pnpm --dir apps/home build",
+    "home:preview": "pnpm --dir apps/home preview",
+    "knowledge:dev": "vitepress dev apps/knowledge --host 127.0.0.1 --port 5174 --strictPort",
+    "knowledge:build": "vitepress build apps/knowledge",
+    "knowledge:preview": "vitepress preview apps/knowledge --host 127.0.0.1 --port 4174 --strictPort",
+    "home:legacy:dev": "vite apps/home-vite-prototype",
+    "blog:dev": "pnpm --dir apps/blog dev",
+    "blog:build": "pnpm --dir apps/blog build",
+    "blog:preview": "pnpm --dir apps/blog preview",
+    "info:dev": "pnpm --dir apps/info dev",
+    "info:build": "pnpm --dir apps/info build",
+    "info:preview": "pnpm --dir apps/info preview",
+    "content:install": "pnpm --dir tools/publisher install --frozen-lockfile",
+    "content:studio": "node tools/publisher/server.mjs",
+    "content:test": "node --test tools/publisher/publisher.test.mjs"
   },
   "dependencies": {
     "busuanzi.pure.js": "^1.0.3",

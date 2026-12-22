@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+import ThemeControl from './ThemeControl.vue';
+import { copy, site, pagePath, type Locale, type Page } from '../lib/site';
+interface Props { lang: Locale; page?: Page }
+const { lang, page = 'home' } = Astro.props;
+const t = copy[lang];
+const alternate = lang === 'zh-CN' ? 'en' : 'zh-CN';
+const alternateUrl = pagePath(alternate, page);
+const homeUrl = pagePath(lang);
+const homeAnchor = (id: string) => (page === 'home' ? '' : homeUrl) + '#' + id;
+const links = Object.entries(t.nav).map(([id, label]) => ({
+  id,
+  label,
+  href: id === 'about' ? pagePath(lang, 'about') :
+    id === 'space' ? site.knowledge || homeAnchor('space') :
+    id === 'blog' ? site.blog || homeAnchor('space') :
+    id === 'info' ? site.info || homeAnchor('space') : homeAnchor(id),
+}));
+---
+  <header class="site-header">
+    <a class="wordmark" href={page === 'home' ? '#home' : homeUrl} aria-label={site.name}>{site.name}<span>.</span></a>
+    <nav class="main-nav" aria-label={lang === 'zh-CN' ? '主导航' : 'Main navigation'}>
+      {links.map(({ id, label, href }) => <a href={href} data-section={id} aria-current={page === 'about' && id === 'about' ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <div class="header-controls">
+      <a href={alternateUrl} data-language={alternate} hreflang={alternate} class="language-switch" aria-label={t.language}><Icon name="globe" size={17}/><span>{t.languageLabel}</span></a>
+      <ThemeControl client:load lang={lang}/>
+      <details class="mobile-nav" data-mobile-nav>
+        <summary class="icon-button" aria-label={t.menu} title={t.menu}><Icon name="menu" size={20}/></summary>
+        <nav class="mobile-nav-panel" aria-label={t.menu}>
+          {links.map(({ id, label, href }) => <a href={href} data-section={id} aria-current={page === 'about' && id === 'about' ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </details>
+    </div>
+  </header>
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>('.site-header details');
+  menus.forEach(menu => {
+    menu.addEventListener('toggle', () => {
+      if (menu.open) menus.forEach(other => { if (other !== menu) other.open = false; });
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  });
+  document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav] a').forEach(link => {
+    link.addEventListener('click', () => {
+      const menu = link.closest<HTMLDetailsElement>('details');
+      if (menu) menu.open = false;
+    });
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!(event.target instanceof Node)) return;
+    const target = event.target;
+    menus.forEach(menu => { if (menu.open && !menu.contains(target)) menu.open = false; });
+  });
+  const desktop = window.matchMedia('(min-width: 1061px)');
+  desktop.addEventListener('change', event => {
+    if (event.matches) {
+      const mobileMenu = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+      if (mobileMenu) mobileMenu.open = false;
+    }
+  });
+</script>

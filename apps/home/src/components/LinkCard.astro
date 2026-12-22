@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  icon: 'book' | 'github' | 'globe' | 'code' | 'pen' | 'archive';
+  href?: string | null;
+  action?: string;
+  status?: string;
+  class?: string;
+}
+
+const { title, description, icon, href, action, status, class: extraClass } = Astro.props;
+const Tag = href ? 'a' : 'article';
+---
+<Tag href={href || undefined} class:list={['glass-card', 'link-card', extraClass, { 'link-card-interactive': !!href }]}>
+  <div class="card-top">
+    <div class="card-icon"><Icon name={icon} size={23}/></div>
+    {status && <span class="status"><span class="status-dot"></span>{status}</span>}
+  </div>
+  <div class="link-card-content">
+    <h3>{title}</h3>
+    <p>{description}</p>
+  </div>
+  {href && action && <span class="text-link link-card-action">{action}<Icon name="arrow" size={18}/></span>}
+</Tag>

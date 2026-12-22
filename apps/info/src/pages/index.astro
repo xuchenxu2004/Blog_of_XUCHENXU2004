@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import {getCollection} from 'astro:content';
+import defaultCategories from '../categories.json';
+const resources=(await getCollection('resources',entry=>entry.data.published && (entry.data.publication === undefined || entry.data.publication === 'published'))).sort((a,b)=>b.data.added.valueOf()-a.data.added.valueOf()||a.data.title.localeCompare(b.data.title));
+const categories=[...new Set([...defaultCategories,...resources.map(r=>r.data.category).sort((a,b)=>a.localeCompare(b,'zh-CN'))])];
+const tags=[...new Set(resources.flatMap(r=>r.data.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+---
+<SiteLayout title="信息库" description="经过筛选的互联网资源与来源链接。">
+  <header class="intro"><h1>信息库</h1><p>收集、整理与分享值得保留的互联网资源。</p></header>
+  <div class="controls">
+    <input type="search" id="query" aria-label="搜索资源" placeholder="搜索名称、来源或标签"/>
+    <label for="category">类别</label>
+    <select id="category"><option value="">全部类别</option>{categories.map(category=><option value={category}>{category}</option>)}</select>
+    <label for="tag">标签</label><select id="tag"><option value="">全部标签</option>{tags.map(tag=><option value={tag}>{tag}</option>)}</select>
+  </div>
+  <p class="count" id="count" aria-live="polite">{resources.length} 条精选资源</p>
+  <div class="resource-grid">
+    {resources.map(({data:r})=>{
+      const domain=new URL(r.url).hostname;
+      return <a class="card resource-card" href={r.url} target="_blank" rel="noopener noreferrer" data-search={[r.title,r.description,domain,...r.tags].join(' ').toLowerCase()} data-category={r.category} data-tags={JSON.stringify(r.tags)}>
+        <div class="resource-top"><div class="resource-mark" aria-hidden="true">{r.title.charAt(0).toUpperCase()}</div><span class="pill">{r.category}</span></div>
+        <h2>{r.title}</h2><p>{r.description}</p>
+        <div class="tags">{r.tags.map(tag=><span class="tag">{tag}</span>)}</div>
+        <div class="domain">{domain} ↗</div>
+        <div class="meta">收录于 <time datetime={r.added.toISOString().slice(0,10)}>{r.added.toISOString().slice(0,10)}</time></div>
+      </a>
+    })}
+  </div>
+  <p class="empty card" id="empty" hidden={resources.length>0}>没有符合条件的资源。</p>
+</SiteLayout>
+<script>
+  const query=document.querySelector<HTMLInputElement>('#query'), category=document.querySelector<HTMLSelectElement>('#category'), tag=document.querySelector<HTMLSelectElement>('#tag');
+  const requestedTag=new URLSearchParams(location.search).get('tag');
+  if(tag&&requestedTag&&[...tag.options].some(option=>option.value===requestedTag))tag.value=requestedTag;
+  function filter(){
+    const text=(query?.value||'').trim().toLowerCase(), type=category?.value||'', labelTag=tag?.value||'';
+    let count=0;
+    for(const card of document.querySelectorAll<HTMLElement>('[data-search]')){
+      card.hidden=!(card.dataset.search?.includes(text)&&(!type||card.dataset.category===type)&&(!labelTag||JSON.parse(card.dataset.tags||'[]').includes(labelTag)));
+      if(!card.hidden)count++;
+    }
+    const label=document.querySelector('#count');if(label)label.textContent=count+' 条精选资源';
+    const empty=document.querySelector<HTMLElement>('#empty');if(empty)empty.hidden=count!==0;
+  }
+  query?.addEventListener('input',filter);category?.addEventListener('change',filter);tag?.addEventListener('change',()=>{const url=new URL(location.href);if(tag.value)url.searchParams.set('tag',tag.value);else url.searchParams.delete('tag');history.replaceState(null,'',url);filter();});
+  filter();
+</script>
