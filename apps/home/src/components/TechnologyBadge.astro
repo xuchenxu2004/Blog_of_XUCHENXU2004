@@ -1,0 +1,5 @@
+---
+interface Props { name: string; color: 'astro' | 'vue' | 'typescript' }
+const { name, color } = Astro.props;
+---
+<span class="tech-badge" data-tech={color}><i aria-hidden="true"></i>{name}</span>
