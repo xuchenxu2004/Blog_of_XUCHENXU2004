@@ -1,8 +1,4 @@
 ---
 title: 标签索引
-layout: page
-sidebar: false
-aside: false
+description: 跨主题查找相关知识笔记。
 ---
-
-<TagDirectory />

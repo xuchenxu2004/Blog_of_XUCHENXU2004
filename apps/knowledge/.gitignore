@@ -1,0 +1,4 @@
+# The Starlight collection is generated from the existing source Markdown.
+/src/content/docs/
+/src/content/.generated-docs-*/
+/src/generated/

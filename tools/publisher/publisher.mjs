@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync, renameSy
 import { dirname, basename, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
-import { readCatalog } from '../../apps/knowledge/.vitepress/catalog.mts';
+import { readCatalog } from '../../apps/knowledge/catalog.mts';
 import { imageInputs, optimizeImage, mediaKey, isImageExtension, IMAGE_PROFILES, MEDIA_LIMITS } from './media.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));

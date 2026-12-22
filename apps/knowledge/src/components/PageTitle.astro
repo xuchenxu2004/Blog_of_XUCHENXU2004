@@ -1,0 +1,14 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { trailFor } from '../lib/catalog';
+const route = Astro.locals.starlightRoute;
+const trail = trailFor(route.id);
+const current = trail.at(-1);
+---
+{trail.length > 0 && <nav aria-label="所在知识目录" class="kb-breadcrumb"><a href="/">知识目录</a>{trail.map((node, i) => <><span aria-hidden="true">/</span>{i === trail.length - 1 ? <span aria-current="page">{node.title}</span> : <a href={node.url}>{node.title}</a>}</>)}</nav>}
+<Default />
+{current?.kind === 'article' && <div class="kb-doc-meta">
+  {current.created && <time datetime={current.created}>创建于 {current.created}</time>}
+  {current.updated && <time datetime={current.updated}>更新于 {current.updated}</time>}
+  {current.tags.map(tag => <a class="kb-chip" href={'/tags/?tag=' + encodeURIComponent(tag)}>{tag}</a>)}
+</div>}

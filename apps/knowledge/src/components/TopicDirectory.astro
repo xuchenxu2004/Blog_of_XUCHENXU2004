@@ -1,0 +1,13 @@
+---
+import type { CatalogNode } from '../lib/catalog';
+import NoteList from './NoteList.astro';
+interface Props { node: CatalogNode; }
+const { node } = Astro.props;
+const topics = node.children.filter(child => child.kind === 'topic');
+const notes = node.children.filter(child => child.kind === 'article');
+---
+<div class="kb-directory not-content">
+  {topics.length > 0 && <section><h2>子目录</h2><div class="kb-subtopic-grid">{topics.map(topic => <a class="kb-subtopic-card" href={topic.url}><strong>{topic.title} <span aria-hidden="true">›</span></strong><p>{topic.description}</p><small>{topic.articleCount} 篇文档</small></a>)}</div></section>}
+  {notes.length > 0 && <section><h2>文档</h2><NoteList notes={notes}/></section>}
+  {topics.length === 0 && notes.length === 0 && <div class="kb-empty">暂未收录文档。</div>}
+</div>

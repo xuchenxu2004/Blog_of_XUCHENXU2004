@@ -5,7 +5,7 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync, mkdirSync, rmdirSy
 import { resolve, dirname } from 'node:path';
 import sharp from 'sharp';
 import matter from 'gray-matter';
-import {readCatalog} from '../../apps/knowledge/.vitepress/catalog.mts';
+import {readCatalog} from '../../apps/knowledge/catalog.mts';
 import { ROOT, catalog, parseImport, prepare, commit, getTemplate, listInbox, getInboxEntry, setInboxStatus, normalizeTags, auditMedia, listArticles, getArticle, listArticleVersions, prepareArticleRestore } from './publisher.mjs';
 
 const base = { kind: 'knowledge', publication: 'published', title: '测试文章', description: '示例摘要', slug: 'publisher-test-' + randomUUID(), date: '2026-12-22', tags: ['测试','Markdown','测试'], topic: 'topics/computer-science/programming', category: '技术实践', body: '# 原标题\n\n这是测试正文。', order: 10, images: [] };

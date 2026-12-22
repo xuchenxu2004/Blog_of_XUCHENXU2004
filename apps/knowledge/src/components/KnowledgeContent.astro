@@ -1,0 +1,10 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import KnowledgeHome from './KnowledgeHome.astro';
+import TopicDirectory from './TopicDirectory.astro';
+import TagDirectory from './TagDirectory.astro';
+import { nodeFor, normalized } from '../lib/catalog';
+const routeId = normalized(Astro.locals.starlightRoute.id);
+const current = nodeFor(routeId);
+---
+{routeId === '' ? <KnowledgeHome /> : routeId === 'tags' ? <TagDirectory/> : <><Default><slot /></Default>{current?.kind === 'topic' && <TopicDirectory node={current}/>}</>}

@@ -1,12 +1,12 @@
 # Xu. 个人站点架构
 
-四个独立静态站，同一个仓库，独立构建与部署。正式域名已确定命名方案，尚未绑定至新站点；开发与预览端口如下。
+四个独立静态站，同一个仓库，独立构建与部署。四个正式域名及 `www` 主页别名已绑定至新站点。开发与预览端口如下。
 
 | 站点 | 技术 | 位置 | 开发端口 | 预览端口 | 构建产物 |
 | --- | --- | --- | --- | --- | --- |
 | 主页 | Astro + Vue | apps/home | 5173 | 4173 | apps/home/dist |
 | 博客 | Astro | apps/blog | 5175 | 4175 | apps/blog/dist |
-| 知识库 | VitePress | apps/knowledge | 5174 | 4174 | apps/knowledge/.vitepress/dist |
+| 知识库 | Astro + Starlight | apps/knowledge | 5174 | 4174 | apps/knowledge/dist（独立构建）；.vitepress/dist（现有部署兼容） |
 | 信息库 | Astro | apps/info | 5176 | 4176 | apps/info/dist |
 
 ## 内容流
@@ -20,7 +20,7 @@ Git 中的源码本身不适合存放私人信息，即使 draft:true 或 publis
 
 ## 运行
 
-根目录 pnpm install 安装知识库依赖；分别在 apps/home、apps/blog、apps/info 中运行 pnpm install --frozen-lockfile。各站点 README 提供说明。
+四个应用均有独立 package.json 与锁文件。在 apps/home、apps/blog、apps/knowledge、apps/info 中分别运行 pnpm install --frozen-lockfile（知识库也可从根目录执行 pnpm knowledge:install）。根目录依赖保留供旧实验站点与现有工作流使用。各站点 README 提供说明。
 
 根目录可使用 `pnpm home:dev`、`pnpm knowledge:dev`、`pnpm blog:dev`、`pnpm info:dev`。
 交叉链接统一使用构建时的环境变量（按实际部署网址配置）：
@@ -45,18 +45,20 @@ pnpm info:build
 
 分别在四个终端执行对应的 `:preview` 命令。生产部署必须改成正式网站地址，不能保留 127.0.0.1。
 
-## 部署规划
+## 生产部署
 
-四个新站点使用 Cloudflare Pages 的独立项目，共用 GitHub 仓库 `xuchenxu2004/MyPersonalBlog`。先提交新分支 `site-foundation`，四个新项目均选择它作为生产分支；旧 `main` 及既有 `mypersonalblog` 项目继续保留。新项目名为建议名称，实际可用性需在创建时确认。
+四个站点使用 Cloudflare Pages 的独立项目，共用 GitHub 仓库 `xuchenxu2004/MyPersonalBlog`。目前四个项目均以 `site-foundation` 为生产分支、启用自动部署；首次生产提交为 `46953c4`。旧 `main` 及既有 `mypersonalblog` 项目继续保留。
 
-| 站点 | 建议项目名 | 正式域名 | 构建根目录 | 构建命令 | 输出目录（相对根目录） |
-| --- | --- | --- | --- | --- | --- |
-| 主页 | xu-home | xuchenxu2004.com | apps/home | pnpm build | dist |
-| 博客 | xu-blog | blog.xuchenxu2004.com | apps/blog | pnpm build | dist |
-| 知识库 | xu-knowledge | lib.xuchenxu2004.com | 仓库根目录 | pnpm knowledge:build | apps/knowledge/.vitepress/dist |
-| 信息库 | xu-info | info.xuchenxu2004.com | apps/info | pnpm build | dist |
+| 站点 | 项目名 | 正式域名 | Pages 地址 | 构建根目录 | 构建命令 | 输出目录（相对根目录） |
+| --- | --- | --- | --- | --- | --- | --- |
+| 主页 | xu-home | xuchenxu2004.com | xu-home.pages.dev | apps/home | pnpm build | dist |
+| 博客 | xu-blog | blog.xuchenxu2004.com | xu-blog-38d.pages.dev | apps/blog | pnpm build | dist |
+| 知识库 | xu-knowledge | lib.xuchenxu2004.com | xu-knowledge.pages.dev | 仓库根目录 | pnpm knowledge:build | apps/knowledge/.vitepress/dist |
+| 信息库 | xu-info | info.xuchenxu2004.com | xu-info.pages.dev | apps/info | pnpm build | dist |
 
-四个项目均固定本地已经验证的构建版本 `NODE_VERSION=24.13.0` 和 `PNPM_VERSION=10.11.0`。首先使用实际分配的 `pages.dev` 地址及相应环境变量验证各站点及交叉链接；确认子域名绑定后，再切换为以下正式地址并重新部署：
+知识库迁移目标为 Astro + Starlight，沿用根命令 `pnpm knowledge:build` 和兼容输出目录，以免修改现有 Cloudflare 生产构建配置。源 Markdown 仍在 `apps/knowledge/topics/`，构建时生成仅含公开文档的 Starlight 内容集合。迁移分支须通过 Cloudflare 预览验证后再切换生产。
+
+四个项目均固定已经验证的构建版本 `NODE_VERSION=24.13.0` 和 `PNPM_VERSION=10.11.0`。已用 `pages.dev` 地址验证构建和交叉链接，随后四个项目的生产环境均使用以下正式地址并重新部署成功：
 
 ```ini
 PUBLIC_HOME_URL=https://xuchenxu2004.com
@@ -65,7 +67,26 @@ PUBLIC_KNOWLEDGE_URL=https://lib.xuchenxu2004.com
 PUBLIC_INFO_URL=https://info.xuchenxu2004.com
 ```
 
-2026-12-22 仅读取 Cloudflare 控制台：域名已激活并由 Cloudflare 管理；截至该次检查，DNS 只有现有根域和 www 的 CNAME，www 指向旧 GitHub Pages，根域指向 www。既有 `mypersonalblog` Pages 项目连接同一仓库，以 main 为生产分支。新项目与新子域名尚未创建；测试通过后先绑定 blog、lib、info，最后再经确认切换根域和 www，并保留原解析记录备份以便回退。不需转移域名注册商，也不部署本地内容发布台。
+### DNS 和域名（2026-12-22 实际配置）
+
+| DNS 名称 | 类型 | 目标 | 代理 | TTL |
+| --- | --- | --- | --- | --- |
+| @ | CNAME | xu-home.pages.dev | 已代理 | 自动 |
+| www | CNAME | xu-home.pages.dev | 已代理 | 自动 |
+| blog | CNAME | xu-blog-38d.pages.dev | 已代理 | 自动 |
+| lib | CNAME | xu-knowledge.pages.dev | 已代理 | 自动 |
+| info | CNAME | xu-info.pages.dev | 已代理 | 自动 |
+
+四个正式站点已通过 HTTPS 访问及跨站导航验证。`www` 原先关联于旧 `mypersonalblog` 项目，现已解除该域名关联并重新绑定 `xu-home`；DNS 已核对，控制台显示活动且 SSL 已启用，但最后一次本地浏览器测试仍显示旧站，尚待 DNS 或浏览器缓存更新。`www` 目前是主页别名而非强制重定向，避免历史根域到 `www` 的永久跳转缓存造成循环。
+
+旧站项目 `mypersonalblog`（`mypersonalblog-3kn.pages.dev`）与 `main` 保留。切换前两条原始 DNS 记录如下，供必要时经确认回退：
+
+| DNS 名称 | 类型 | 原目标 | 原代理 | 原 TTL |
+| --- | --- | --- | --- | --- |
+| @ | CNAME | www.xuchenxu2004.com | 仅 DNS | 自动 |
+| www | CNAME | xuchenxu2004.github.io | 仅 DNS | 自动 |
+
+回退前应解除相应新 Pages 自定义域关联，再恢复原解析；不应直接删除新旧项目。博客、知识库、信息库可独立保留。无需转移域名注册商，也不部署本地内容发布台。
 
 Cloudflare 参考：[Monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/)、[Build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)、[Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)。
 

@@ -1,0 +1,12 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+const portals = [
+  { title: '个人主页', href: import.meta.env.PUBLIC_HOME_URL },
+  { title: '博客', href: import.meta.env.PUBLIC_BLOG_URL },
+  { title: '信息库', href: import.meta.env.PUBLIC_INFO_URL },
+].filter(item => Boolean(item.href));
+---
+<nav class="kb-header-portals" aria-label="其他站点">
+  {portals.map(item => <a href={item.href}>{item.title}</a>)}
+</nav>
+<Default />

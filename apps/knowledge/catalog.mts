@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import matter from 'gray-matter'
 
-export const topicsRoot = fileURLToPath(new URL('../topics/', import.meta.url))
+export const topicsRoot = fileURLToPath(new URL('./topics/', import.meta.url))
 
 export interface CatalogNode {
   title: string
@@ -70,11 +70,16 @@ function readChildren(dir: string, prefix: string, excluded?: string[]): Catalog
           }
           return []
         }
+        const index = matter(readFileSync(join(file, 'index.md'), 'utf8'))
+        if (!knowledgeIsPublished(index.data)) {
+          excluded?.push(prefix + entry.name + '/index.md')
+          return []
+        }
         const relativePath = prefix + entry.name + '/index.md'
         const url = '/' + prefix + entry.name + '/'
         const children = readChildren(file, prefix + entry.name + '/', excluded)
         return [{
-          ...metadata(join(file, 'index.md'), entry.name), relativePath, url,
+          ...metadata(join(file, 'index.md'), entry.name, index), relativePath, url,
           kind: 'topic', children,
           articleCount: children.reduce((sum, child) => sum + child.articleCount, 0),
         }]

@@ -34,9 +34,9 @@
     "home:dev": "pnpm --dir apps/home dev",
     "home:build": "pnpm --dir apps/home build",
     "home:preview": "pnpm --dir apps/home preview",
-    "knowledge:dev": "vitepress dev apps/knowledge --host 127.0.0.1 --port 5174 --strictPort",
-    "knowledge:build": "vitepress build apps/knowledge",
-    "knowledge:preview": "vitepress preview apps/knowledge --host 127.0.0.1 --port 4174 --strictPort",
+    "knowledge:dev": "pnpm --dir apps/knowledge dev",
+    "knowledge:build": "pnpm --dir apps/knowledge install --frozen-lockfile && KNOWLEDGE_OUTPUT_DIR=.vitepress/dist pnpm --dir apps/knowledge build",
+    "knowledge:preview": "KNOWLEDGE_OUTPUT_DIR=.vitepress/dist pnpm --dir apps/knowledge preview",
     "home:legacy:dev": "vite apps/home-vite-prototype",
     "blog:dev": "pnpm --dir apps/blog dev",
     "blog:build": "pnpm --dir apps/blog build",
@@ -46,7 +46,8 @@
     "info:preview": "pnpm --dir apps/info preview",
     "content:install": "pnpm --dir tools/publisher install --frozen-lockfile",
     "content:studio": "node tools/publisher/server.mjs",
-    "content:test": "node --test tools/publisher/publisher.test.mjs"
+    "content:test": "node --test tools/publisher/publisher.test.mjs",
+    "knowledge:install": "pnpm --dir apps/knowledge install --frozen-lockfile"
   },
   "dependencies": {
     "busuanzi.pure.js": "^1.0.3",
