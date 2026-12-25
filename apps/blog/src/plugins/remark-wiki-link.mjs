@@ -23,7 +23,7 @@ const SKIPPED_NODE_TYPES = new Set([
 	"mdxJsxFlowElement",
 	"mdxJsxTextElement",
 ]);
-let metaCache = { expiresAt: 0, metas: [] };
+let metaCache = { directory: "", expiresAt: 0, metas: [] };
 
 function normalizeContentPath(value) {
 	const normalized = value
@@ -44,18 +44,18 @@ function normalizeContentPath(value) {
 		: segments.join("/");
 }
 
-function toContentPath(filePath) {
+function toContentPath(filePath, postsDir) {
 	return path
-		.relative(POSTS_DIR, filePath)
+		.relative(postsDir, filePath)
 		.replaceAll("\\", "/")
 		.replace(MARKDOWN_EXTENSION, "");
 }
 
-function collectPostMetas() {
+function collectPostMetas(postsDir = POSTS_DIR) {
 	const now = Date.now();
-	if (now < metaCache.expiresAt) return metaCache.metas;
+	if (postsDir === metaCache.directory && now < metaCache.expiresAt) return metaCache.metas;
 	const metas = [];
-	const stack = [POSTS_DIR];
+	const stack = [postsDir];
 	while (stack.length > 0) {
 		const directory = stack.pop();
 		let entries = [];
@@ -71,10 +71,13 @@ function collectPostMetas() {
 			} else if (MARKDOWN_EXTENSION.test(entry.name)) {
 				try {
 					if (!statSync(filePath).isFile()) continue;
+					const data = matter(readFileSync(filePath, "utf8")).data ?? {};
+					// Match the site's publication boundary; never expose draft metadata in cards.
+					if (data.draft !== false || (data.publication !== undefined && data.publication !== "published")) continue;
 					metas.push({
 						filePath,
-						contentPath: toContentPath(filePath),
-						data: matter(readFileSync(filePath, "utf8")).data ?? {},
+						contentPath: toContentPath(filePath, postsDir),
+						data,
 					});
 				} catch {
 					// 单篇文章损坏不应阻断其它 Wiki Link。
@@ -82,7 +85,7 @@ function collectPostMetas() {
 			}
 		}
 	}
-	metaCache = { expiresAt: now + 1000, metas };
+	metaCache = { directory: postsDir, expiresAt: now + 1000, metas };
 	return metas;
 }
 
@@ -393,6 +396,6 @@ export function remarkWikiLink(options = {}) {
 	return async (tree, file) => {
 		if (options.enable === false) return;
 		const currentFilePath = file?.path || file?.history?.at(-1);
-		await transform(tree, collectPostMetas(), options, currentFilePath);
+		await transform(tree, collectPostMetas(options.postsDir), options, currentFilePath);
 	};
 }

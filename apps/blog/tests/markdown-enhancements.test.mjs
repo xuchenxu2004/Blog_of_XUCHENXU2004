@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { mkdtemp, mkdir, writeFile, rm, copyFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -281,7 +284,14 @@ describe("Markdown AST enhancements", () => {
 		assert.equal(tree.children[0].attributes.title, "Known issue");
 	});
 
-	it("turns standalone wiki links into covered cards and inline links", async () => {
+	it("turns standalone wiki links into covered cards and inline links", async (t) => {
+		const postsDir = await mkdtemp(path.join(tmpdir(), "xu-blog-wiki-"));
+		t.after(() => rm(postsDir, { recursive: true, force: true }));
+		await mkdir(path.join(postsDir, "guide"));
+		await writeFile(path.join(postsDir, "guide/index.md"), "---\ntitle: Guide\ndate: 2026-12-22\ndraft: false\nimage: ./cover.svg\n---\nTest guide.");
+		await copyFile(new URL("../public/images/minecraft-nat.svg", import.meta.url), path.join(postsDir, "guide/cover.svg"));
+		await writeFile(path.join(postsDir, "draft.md"), "---\ntitle: Private metadata\ndate: 2026-12-22\ndraft: true\n---\nDraft.");
+		await writeFile(path.join(postsDir, "archived.md"), "---\ntitle: Archived metadata\ndate: 2026-12-22\ndraft: false\npublication: archived\n---\nArchive.");
 		const tree = {
 			type: "root",
 			children: [
@@ -300,20 +310,15 @@ describe("Markdown AST enhancements", () => {
 				},
 			],
 		};
-		await remarkWikiLink()(tree, {
-			path: fileURLToPath(
-				new URL(
-					"../src/content/posts/content-pipeline-fixture.mdx",
-					import.meta.url,
-				),
-			),
+		await remarkWikiLink({ postsDir })(tree, {
+			path: path.join(postsDir, "fixture.md"),
 		});
 		assert.equal(tree.children[0].data.hName, "a");
 		assert.match(tree.children[0].data.hProperties.class, /card-wiki-link/);
 		assert.equal(tree.children[0].children[0].data.hName, "span");
 		assert.equal(
 			tree.children[0].children[0].children[0].url,
-			"./guide/cover.webp",
+			"./guide/cover.svg",
 		);
 		assert.equal(
 			tree.children[0].children[0].data.hProperties.dataNoEnhance,
@@ -321,5 +326,10 @@ describe("Markdown AST enhancements", () => {
 		);
 		assert.equal(tree.children[1].children[1].type, "link");
 		assert.equal(tree.children[1].children[1].children[0].value, "the guide");
+		const hidden = { type: "root", children: ["draft", "archived"].map(name => ({
+			type: "paragraph", children: [{ type: "text", value: `[[${name}]]` }],
+		})) };
+		await remarkWikiLink({ postsDir })(hidden, { path: path.join(postsDir, "fixture.md") });
+		assert.doesNotMatch(JSON.stringify(hidden), /Private metadata|Archived metadata|card-wiki-link/);
 	});
 });

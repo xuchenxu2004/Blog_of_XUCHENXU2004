@@ -86,20 +86,15 @@ describe("Default image loading boundary", () => {
 		);
 	});
 
-	it("ships player-sized local music covers while leaving remote covers dynamic", async () => {
-		assert.equal((musicConstants.match(/\.webp\?url/g) ?? []).length, 4);
-		assert.match(musicConstants, /cover: dazbeeCover/);
+	it("ships the personalized banner and no unused local music covers", async () => {
+		assert.match(musicConstants, /LOCAL_PLAYLIST:\s*Song\[\]\s*=\s*\[\s*\]/);
+		assert.doesNotMatch(musicConstants, /\.webp\?url/g);
 		assert.doesNotMatch(musicCoverSource, /fetchpriority="high"/);
-
-		for (const name of ["cl", "dazbee", "hitori", "xryx"]) {
-			const path = new URL(
-				`../src/assets/music/cover/${name}.webp`,
-				import.meta.url,
-			);
-			const metadata = await sharp(fileURLToPath(path)).metadata();
-			assert.ok((metadata.width ?? Number.POSITIVE_INFINITY) <= 192);
-			assert.ok((metadata.height ?? Number.POSITIVE_INFINITY) <= 192);
-		}
+		const banner = new URL("../public/assets/personal/mountain-dusk.png", import.meta.url);
+		const metadata = await sharp(fileURLToPath(banner)).metadata();
+		assert.ok(metadata.width > 0 && metadata.height > 0);
+		assert.match(siteConfigSource, /mountain-dusk\.png/);
+		assert.match(wallpaperConfigSource, /mountain-dusk\.png/);
 	});
 
 	it("keeps existing default-image mirrors synchronized with public files", async () => {

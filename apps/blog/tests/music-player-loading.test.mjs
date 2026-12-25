@@ -121,22 +121,10 @@ describe("Music player media loading boundary", () => {
 		}
 	});
 
-	it("ships non-zero metadata for built-in songs without constraining external playlists", () => {
-		const literalPlaylist = constantsSource.match(
-			/export const LOCAL_PLAYLIST:\s*Song\[\]\s*=\s*\[([\s\S]*?)\n\];/,
-		);
-		if (!literalPlaylist) {
-			assert.match(
-				constantsSource,
-				/export const LOCAL_PLAYLIST:\s*Song\[\]\s*=\s*[A-Za-z_$][\w$]*/,
-			);
-			return;
-		}
-
-		const durations = [
-			...literalPlaylist[1].matchAll(/duration:\s*(\d+)/g),
-		].map((match) => Number(match[1]));
-		assert.ok(durations.length > 0);
-		assert.ok(durations.every((duration) => duration > 0));
+	it("keeps the unconfigured player disabled and ships no built-in songs", async () => {
+		const config = await readFile(new URL("../src/config/musicConfig.ts", import.meta.url), "utf8");
+		assert.match(config, /enable:\s*false/);
+		assert.match(constantsSource, /export const LOCAL_PLAYLIST:\s*Song\[\]\s*=\s*\[\s*\]/);
+		assert.doesNotMatch(constantsSource, /assets\/music\/url\//);
 	});
 });
