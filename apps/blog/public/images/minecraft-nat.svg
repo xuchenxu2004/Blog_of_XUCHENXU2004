@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="184" viewBox="0 0 620 184" fill="#183749" font-family="system-ui,sans-serif" text-anchor="middle" font-size="17">
+  <rect width="620" height="184" rx="14" fill="#eef5f9"/>
+  <g font-weight="600"><text x="90" y="34">连接方</text><text x="295" y="34">公网 NAT</text><text x="515" y="34">Ubuntu 主机</text></g>
+  <g fill="white" stroke="#c4d8e3"><rect x="18" y="48" width="144" height="48" rx="8"/><rect x="18" y="116" width="144" height="48" rx="8"/><rect x="214" y="48" width="162" height="116" rx="8"/><rect x="428" y="48" width="174" height="48" rx="8"/><rect x="428" y="116" width="174" height="48" rx="8"/></g>
+  <path d="M168 72h38m-8 -6 8 6-8 6m184 -6h38m-8 -6 8 6-8 6" fill="none" stroke="#12689a" stroke-width="2"/>
+  <path d="M168 140h38m-8 -6 8 6-8 6m184 -6h38m-8 -6 8 6-8 6" fill="none" stroke="#08745f" stroke-width="2"/>
+  <g fill="#12689a"><text x="90" y="78">服主 Mac</text><text x="295" y="78">TCP 31022</text><text x="515" y="78">SSH · 22</text></g>
+  <g fill="#08745f"><text x="90" y="146">玩家客户端</text><text x="295" y="146">TCP 31080</text><text x="515" y="146">游戏 · 25565</text></g>
+</svg>
