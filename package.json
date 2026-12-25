@@ -1,4 +1,6 @@
 {
+  "name": "xuchenxu2004-minecraft-blog",
+  "private": true,
   "packageManager": "pnpm@10.11.0",
   "devDependencies": {
     "@braintree/sanitize-url": "^7.1.2",
