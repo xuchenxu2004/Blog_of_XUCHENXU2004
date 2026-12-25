@@ -1,7 +1,7 @@
 ---
 layout: home
 markdownStyles: false
-title: XUCHENXU2004's Blog
+title: XUCHENXU2004's Minecraft Blog
 titleTemplate: false
 ---
 

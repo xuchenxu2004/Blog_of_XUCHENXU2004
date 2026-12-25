@@ -28,31 +28,37 @@ function git(...args: string[]) {
 
 const stripOrder = (name: string) => name.replace(/^\d+\.\s*/, '')
 
-const loader = createContentLoader('[0-9]*.*/**/*.md', {
+const mcCategories = ['生存攻略', '模组指南', '工业科技', 'IndustrialSurvival', '服务器指南']
+
+const loader = createContentLoader(['[0-9]*.*/**/*.md', 'mc/**/*.md'], {
   includeSrc: true,
   transform(pages) {
     // 与文章页一致，取最后一次 Git 提交的作者时间。历史不完整时不猜测日期。
     const hasHistory = git('rev-parse', '--is-shallow-repository') === 'false'
     const posts = pages.flatMap(({ url, src, frontmatter }) => {
-      if (!src || frontmatter.draft || url.endsWith('/')) return []
+      if (src == null || frontmatter.draft || url.endsWith('/')) return []
       const path = url.slice(1).replace(/\.html$/, '') + '.md'
       const parts = path.split('/')
-      const category = stripOrder(parts[0])
+      const isMc = parts[0] === 'mc'
+      const category = isMc ? frontmatter.category : stripOrder(parts[0])
+      if (isMc && (!mcCategories.includes(category) || frontmatter.publication !== 'published')) return []
       const name = stripOrder(parts[parts.length - 1].slice(0, -3))
       const body = src.replace(/<!--[\s\S]*?-->/g, '').replace(/^---\r?\n[\s\S]*?\n---\s*/, '')
-      if ((parts.length === 2 && name === category) || !body.replace(/^#+ .+$/gm, '').trim()) return []
+      const hasBody = Boolean(body.replace(/^#+ .+$/gm, '').trim())
+      if (isMc && !hasBody) return []
 
       const title = frontmatter.title || body.match(/^# (.+)$/m)?.[1].trim() || name
       const updated = hasHistory ? git('--literal-pathspecs', 'log', '-1', '--format=%aI', '--', path) : ''
       return [{
-        url, category, updated,
+        url, category, updated: isMc && frontmatter.date
+          ? (frontmatter.date instanceof Date ? frontmatter.date.toISOString().slice(0, 10) : String(frontmatter.date))
+          : updated, isMc,
         title: name === 'Markdown进阶' ? 'Markdown 进阶' : title,
-        summary: frontmatter.description || summaries[name] || ''
+        summary: frontmatter.description || summaries[name] || (!hasBody ? '原文尚未完成' : '')
       }]
     })
-    const categories = [...new Set(posts.map(post => post.category))]
     posts.sort((a, b) => (Date.parse(b.updated) || 0) - (Date.parse(a.updated) || 0))
-    return { posts, categories }
+    return { posts: posts.filter(post => post.isMc), categories: mcCategories, archive: posts.filter(post => !post.isMc) }
   }
 })
 

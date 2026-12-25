@@ -23,8 +23,8 @@ function selectCategory(category: string) {
   <main class="blog-home">
     <header class="banner">
       <div>
-        <h1>{{ site.title }}'s Blog</h1>
-        <p>学习 · 生活 · 语言 · 爱好 · 技术</p>
+        <h1>XUCHENXU2004's Minecraft Blog</h1>
+        <p>生存 · 科技模组 · 自动化 · 联机</p>
       </div>
       <img :src="withBase('/Enchanted_Book.gif')" alt="" width="108" height="108">
     </header>
@@ -33,7 +33,7 @@ function selectCategory(category: string) {
       <section aria-labelledby="recent-posts">
         <div class="feed-heading">
           <h2 id="recent-posts">{{ posts[0]?.updated ? '最近更新' : '文章列表' }}</h2>
-          <div class="filters" role="group" aria-label="按栏目筛选文章">
+          <div v-if="categories.length" class="filters" role="group" aria-label="按栏目筛选文章">
             <button
               v-for="category in ['全部', ...categories]" :key="category"
               type="button" :aria-pressed="selected === category"
@@ -43,6 +43,7 @@ function selectCategory(category: string) {
         </div>
 
         <div class="posts" aria-live="polite">
+          <p v-if="!filtered.length" class="post-link">该栏目暂无攻略。</p>
           <article v-for="(post, index) in filtered" :key="post.url" v-show="expanded || index < pageSize">
             <a class="post-link" :href="withBase(post.url)">
               <div class="post-meta">
@@ -64,9 +65,9 @@ function selectCategory(category: string) {
           <img :src="withBase('/web_logo.png')" alt="" width="32" height="32">
           {{ site.title }}
         </h2>
-        <p>我用 VitePress 搭了这个博客，记录学习和生活，也把散落的笔记整理成自己的知识库。</p>
-        <a :href="withBase('/99.指南/03.简介/01.由此开始.html')">写在开始 <span aria-hidden="true">→</span></a>
-        <a :href="withBase('/nav/')">快捷导航 <span aria-hidden="true">→</span></a>
+        <p>记录我的 Minecraft 生存、自动化设计与 IndustrialSurvival 整合包。</p>
+        <a :href="withBase('/mc/pack/')">IndustrialSurvival <span aria-hidden="true">→</span></a>
+        <a :href="withBase('/archive/')">旧站归档 <span aria-hidden="true">→</span></a>
       </aside>
     </div>
   </main>
@@ -151,16 +152,23 @@ h2, h3 {
 }
 
 .feed-heading {
+  gap: 12px;
   margin-bottom: 14px;
 }
 
+.feed-heading h2 {
+  flex-shrink: 0;
+}
+
 .filters {
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px;
 }
 
 .filters button {
   border-radius: 8px;
-  padding: 6px 12px;
+  padding: 6px 8px;
   color: var(--blog-detail-color);
   font-size: 15px;
   font-weight: 500;

@@ -24,8 +24,8 @@ export default defineConfig({
   ],
   lang: 'zh-CN', 
   base: '/',
-  title: "XUCHENXU2004",
-  description: "基于 Vitepress 的轻量化博客",
+  title: "XUCHENXU2004 · MC",
+  description: "Minecraft 生存攻略、科技模组与 IndustrialSurvival 服务器记录",
   lastUpdated: true, 
   ignoreDeadLinks: true,
   themeConfig: {
@@ -34,11 +34,12 @@ export default defineConfig({
     //顶部导航栏
     nav: [
       { text: '首页', link: '/' },
-      { text: '微机技术', link: '/10.微机技术/01.微机技术' },
-      { text: '人工智能', link: '/20.人工智能/01.人工智能' },
-      { text: '文化有限', link: '/40.文化有限/01.文化有限' },
-      { text: '生活爱好', link: '/60.生活爱好/01.生活爱好' },
-      { text: '指南', link: '/99.指南/01.指南' },
+      { text: '生存攻略', link: '/mc/survival/' },
+      { text: '模组指南', link: '/mc/mods/' },
+      { text: '工业科技', link: '/mc/industry/' },
+      { text: 'IndustrialSurvival', link: '/mc/pack/' },
+      { text: '服务器指南', link: '/mc/server/' },
+      { text: '旧站归档', link: '/archive/' },
     ],
     //社交链接,内置的都是国外的，国内的都需要通过svg自行复制。
     socialLinks: [
