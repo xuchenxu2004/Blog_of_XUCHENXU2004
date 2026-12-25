@@ -1,0 +1,33 @@
+---
+import { articles } from '../lib/catalog';
+import NoteList from './NoteList.astro';
+const years=new Map<string,Map<string,typeof articles>>();
+const sorted = [...articles].sort((a,b)=>(b.updated||b.created||'').localeCompare(a.updated||a.created||'')||a.title.localeCompare(b.title,'zh-CN'));
+for(const note of sorted){
+  const date = note.updated||note.created;
+  const year = date?date.slice(0,4):'undated', month=date?date.slice(0,7):'undated';
+  if(!years.has(year))years.set(year,new Map());
+  const groups=years.get(year)!;if(!groups.has(month))groups.set(month,[]);groups.get(month)!.push(note);
+}
+const label=(value:string)=>value==='undated'?'未标注日期':value.replace('-',' 年 ')+' 月';
+---
+<div class="kb-wide-page kb-archive not-content" data-kb-archive>
+  <p class="kb-page-description">{articles.length} 篇公开文档，按更新时间倒序排列；缺少更新日期时使用创建日期。</p>
+  {years.size===0 ? <div class="kb-empty">暂未收录公开文档。</div> : <>
+    <div class="kb-archive-toolbar"><label>年份<select data-archive-year><option value="">全部年份</option>{[...years].map(([year])=><option value={year}>{year==='undated'?'未标注日期':year+' 年'}</option>)}</select></label><nav class="kb-archive-jump" aria-label="月份跳转">{[...years].flatMap(([year,months])=>[...months].map(([month,notes])=><a href={'#archive-'+month} data-archive-link-year={year}>{label(month)} <small>{notes.length}</small></a>))}</nav></div>
+    {[...years].map(([year,groups])=><section class="kb-archive-year" data-archive-group-year={year}>
+      <div class="kb-archive-year-title"><h2>{year==='undated'?'未标注日期':year+' 年'}</h2><span>{[...groups.values()].reduce((n,g)=>n+g.length,0)} 篇</span></div>
+      {[...groups].map(([month,notes])=><section class="kb-archive-group" id={'archive-'+month}><div class="kb-section-header"><h3>{month==='undated'?'日期待补充':Number(month.slice(5))+' 月'}</h3><span>{notes.length} 篇</span></div><NoteList notes={notes} library location /></section>)}
+    </section>)}
+  </>}
+</div>
+<script>
+  const root=document.querySelector<HTMLElement>('[data-kb-archive]');
+  const select=root?.querySelector<HTMLSelectElement>('[data-archive-year]');
+  if(root&&select){
+    const requested=new URLSearchParams(location.search).get('year');
+    if(requested&&[...select.options].some(o=>o.value===requested))select.value=requested;
+    const render=()=>{for(const group of root.querySelectorAll<HTMLElement>('[data-archive-group-year]'))group.hidden=!!select.value&&group.dataset.archiveGroupYear!==select.value;for(const link of root.querySelectorAll<HTMLElement>('[data-archive-link-year]'))link.hidden=!!select.value&&link.dataset.archiveLinkYear!==select.value;const url=new URL(location.href);if(select.value)url.searchParams.set('year',select.value);else url.searchParams.delete('year');history.replaceState(history.state,'',url);};
+    select.addEventListener('change',render);render();
+  }
+</script>

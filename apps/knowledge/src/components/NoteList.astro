@@ -1,17 +1,23 @@
 ---
 import type { CatalogNode } from '../lib/catalog';
 import { trailFor } from '../lib/catalog';
-interface Props { notes: CatalogNode[]; location?: boolean; filterable?: boolean; }
-const { notes, location = false, filterable = false } = Astro.props;
+interface Props { notes: CatalogNode[]; location?: boolean; filterable?: boolean; library?: boolean; }
+const { notes, location = false, filterable = false, library = false } = Astro.props;
 ---
-<div class="kb-note-list">
-  {notes.map(note => <a class="kb-note-row" href={note.url} data-kb-note={filterable ? '' : undefined} data-tags={filterable ? JSON.stringify(note.tags) : undefined} data-keywords={filterable ? [note.title, note.description, ...note.tags].join(' ').toLowerCase() : undefined}>
-    <div>
-      {location && <small class="kb-location">{trailFor(note.url).slice(0,-1).map(node => node.title).join(' / ')}</small>}
-      <strong>{note.title}</strong>
-      {note.description && <p>{note.description}</p>}
-      {note.tags.length > 0 && <div class="kb-chips">{note.tags.map(tag => <span class="kb-chip">{tag}</span>)}</div>}
-    </div>
-    {note.updated && <time datetime={note.updated}>{note.updated}</time>}
-  </a>)}
+<div class:list={["kb-note-list", { "kb-library-list": library }]} data-pagefind-ignore>
+  {notes.map(note => {
+    const trail = trailFor(note.url).slice(0,-1);
+    const path = trail.map(node => node.title).join(' / ');
+    const date = note.updated || note.created;
+    return <a class="kb-note-row" href={note.url} data-kb-note={filterable ? '' : undefined} data-tags={filterable ? JSON.stringify(note.tags) : undefined} data-keywords={filterable ? [note.title, note.description, path, ...note.tags].join(' ').toLowerCase() : undefined} data-topic={filterable ? trail.at(-1)?.url : undefined} data-title={filterable ? note.title : undefined} data-date={filterable ? date || '' : undefined}>
+      {library && <span class="kb-doc-icon" aria-hidden="true">文</span>}
+      <div class="kb-note-details">
+        {location && <small class="kb-location">{path}</small>}
+        <strong>{note.title}</strong>
+        {note.description && <p>{note.description}</p>}
+        {note.tags.length > 0 && <div class="kb-chips">{note.tags.map(tag => <span class="kb-chip">{tag}</span>)}</div>}
+      </div>
+      {date && <time datetime={date}>{date}</time>}
+    </a>;
+  })}
 </div>

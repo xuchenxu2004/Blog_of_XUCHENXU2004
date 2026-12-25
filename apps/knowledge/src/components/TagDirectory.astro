@@ -1,41 +1,47 @@
 ---
 import { articles } from '../lib/catalog';
-import NoteList from './NoteList.astro';
-const notes = articles.filter(note => note.tags.length).sort((a,b) => (b.updated || '').localeCompare(a.updated || '') || a.title.localeCompare(b.title,'zh-CN'));
-const counts = new Map<string, number>();
-for (const note of notes) for (const tag of note.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
-const tags = [...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0],'zh-CN'));
+import { tagPath } from '../lib/tag-path.mjs';
+import ArticleDirectory from './ArticleDirectory.astro';
+interface Props { selectedTag?: string; }
+const { selectedTag } = Astro.props;
+const counts = new Map<string,number>();
+for (const note of articles) for (const tag of note.tags) counts.set(tag,(counts.get(tag)||0)+1);
+const tags = [...counts].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0],'zh-CN'));
+const notes=selectedTag?articles.filter(n=>n.tags.includes(selectedTag)): [];
 ---
-<div class="kb-tag-page not-content">
-  <section class="kb-intro"><div><p>跨主题查找相关知识笔记。</p><div class="kb-stats"><span><strong>{tags.length}</strong> 个标签</span><span><strong>{notes.length}</strong> 篇带标签文档</span></div></div><div class="kb-actions"><a href="/">返回知识目录</a></div></section>
-  {tags.length ? <div data-kb-tag-directory>
-    <div class="kb-tag-controls"><label>搜索知识<input type="search" data-kb-query placeholder="标题、摘要或标签"/></label><label>按标签筛选<select data-kb-tag><option value="">全部标签</option>{tags.map(([tag, count]) => <option value={tag}>{tag}（{count}）</option>)}</select></label></div>
-    <p role="status" data-kb-count>{notes.length} 篇文档</p>
-    <NoteList notes={notes} location filterable/>
-    <div class="kb-empty" data-kb-empty hidden>没有符合当前筛选条件的文档。</div>
-  </div> : <div class="kb-empty">暂未收录带标签的知识笔记。</div>}
+<div class="kb-wide-page kb-tag-page not-content">
+  {selectedTag ? <>
+    <div class="kb-section-header"><p class="kb-page-description">{notes.length} 篇文档使用标签「{selectedTag}」。</p><a href="/tags/">全部标签 →</a></div>
+    <ArticleDirectory subset={notes} omitTags />
+  </> : <>
+    <p class="kb-page-description">{tags.length} 个标签，{articles.filter(n=>n.tags.length>0).length} 篇带标签文档。</p>
+    {tags.length>0 ? <div data-kb-tag-directory>
+      <div class="kb-tag-controls"><label>搜索标签<input type="search" data-kb-tag-query placeholder="输入标签名称"/></label><label>排序<select data-kb-tag-sort><option value="count">按数量</option><option value="name">按名称</option></select></label></div>
+      <p role="status" data-kb-tag-count>{tags.length} 个标签</p>
+      <nav class="kb-tag-cloud" aria-label="全部标签">{tags.map(([tag,count])=><a href={tagPath(tag)} data-tag-name={tag} data-tag-count={count}>{tag}<small>{count}</small></a>)}</nav>
+      <p class="kb-empty" data-kb-tag-empty hidden>没有匹配的标签。</p>
+    </div> : <div class="kb-empty">暂未收录带标签的知识笔记。</div>}
+  </>}
 </div>
 <script>
-  const directory = document.querySelector<HTMLElement>('[data-kb-tag-directory]');
-  if (directory) {
-    const query = directory.querySelector<HTMLInputElement>('[data-kb-query]')!;
-    const tag = directory.querySelector<HTMLSelectElement>('[data-kb-tag]')!;
-    const count = directory.querySelector<HTMLElement>('[data-kb-count]')!;
-    const empty = directory.querySelector<HTMLElement>('[data-kb-empty]')!;
-    const rows = Array.from(directory.querySelectorAll<HTMLElement>('[data-kb-note]'));
-    const requested = new URLSearchParams(location.search).get('tag');
-    if (requested && Array.from(tag.options).some(option => option.value === requested)) tag.value = requested;
-    function filter() {
-      let n = 0;
-      for (const row of rows) {
-        const tags: string[] = JSON.parse(row.dataset.tags || '[]');
-        const matched = (!tag.value || tags.includes(tag.value)) && (row.dataset.keywords || '').includes(query.value.trim().toLowerCase());
-        row.hidden = !matched; if (matched) n++;
-      }
-      count.textContent = `${n} 篇文档`; empty.hidden = n > 0;
-    }
-    query.addEventListener('input', filter);
-    tag.addEventListener('change', () => { const url = new URL(location.href); if (tag.value) url.searchParams.set('tag',tag.value); else url.searchParams.delete('tag'); history.replaceState(history.state,'',url); filter(); });
-    filter();
+  const root = document.querySelector<HTMLElement>('[data-kb-tag-directory]');
+  if (root) {
+    const list = root.querySelector<HTMLElement>('.kb-tag-cloud')!;
+    const rows = [...list.querySelectorAll<HTMLAnchorElement>('[data-tag-name]')];
+    const input=root.querySelector<HTMLInputElement>('[data-kb-tag-query]')!;
+    const sort=root.querySelector<HTMLSelectElement>('[data-kb-tag-sort]')!;
+    const count=root.querySelector<HTMLElement>('[data-kb-tag-count]')!;
+    const empty=root.querySelector<HTMLElement>('[data-kb-tag-empty]')!;
+    const params=new URLSearchParams(location.search);
+    const tag=params.get('tag');
+    // Retain links from the old query-based tag pages.
+    if(tag) {const found=rows.find(row=>row.dataset.tagName===tag);if(found)location.replace(found.href);}
+    const render=()=>{
+      const q=input.value.trim().toLocaleLowerCase();
+      const visible=rows.filter(row=>(row.dataset.tagName||'').toLocaleLowerCase().includes(q)).sort((a,b)=>sort.value==='count' ? Number(b.dataset.tagCount)-Number(a.dataset.tagCount)||(a.dataset.tagName||'').localeCompare(b.dataset.tagName||'','zh-CN') : (a.dataset.tagName||'').localeCompare(b.dataset.tagName||'','zh-CN'));
+      list.replaceChildren(...visible);count.textContent=visible.length+' / '+rows.length+' 个标签';empty.hidden=visible.length>0;
+    };
+    input.addEventListener('input',render);sort.addEventListener('change',render);
+    render();
   }
 </script>

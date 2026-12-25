@@ -1,0 +1,87 @@
+---
+import type { CatalogNode } from '../lib/catalog';
+const { article } = Astro.props as { article: CatalogNode };
+---
+<div class="kb-article-tools not-content" data-kb-article={article.url} data-pagefind-ignore>
+  <button type="button" class="kb-button" data-kb-favorite aria-pressed="false">☆ 收藏</button>
+  <button type="button" class="kb-button" data-kb-copy>复制链接</button>
+  <button type="button" class="kb-button" data-kb-print>打印 / PDF</button>
+  <a class="kb-text-link" href="/reading/">我的阅读 <span aria-hidden="true">›</span></a>
+  <span role="status" class="kb-tool-status" data-kb-tool-status></span>
+  <div class="kb-progress" aria-label="阅读进度" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div><span class="kb-visually-hidden">阅读进度</span></div>
+  <button type="button" class="kb-back-top" data-kb-back-top hidden aria-label="返回顶部" title="返回顶部">↑</button>
+</div>
+<dialog data-kb-image-dialog class="kb-image-dialog" aria-label="图片预览">
+  <button type="button" class="kb-image-close" data-kb-image-close aria-label="关闭图片预览">×</button>
+  <img data-kb-image-large alt="" />
+  <p data-kb-image-caption></p>
+</dialog>
+<script>
+  import { normalizePath, readReadingState, saveReadingState, updateVisit, type Visit } from '../lib/reading-store';
+  const tools = document.querySelector<HTMLElement>('[data-kb-article]');
+  if (tools) {
+    const path = normalizePath(tools.dataset.kbArticle || location.pathname);
+    const favorite = tools.querySelector<HTMLButtonElement>('[data-kb-favorite]')!;
+    const status = tools.querySelector<HTMLElement>('[data-kb-tool-status]')!;
+    const updateFavorite = () => {
+      const saved = readReadingState().favorites.includes(path);
+      favorite.setAttribute('aria-pressed',String(saved)); favorite.textContent = saved ? '★ 已收藏' : '☆ 收藏';
+    };
+    updateFavorite();
+    favorite.addEventListener('click',() => {
+      const state = readReadingState();
+      const saved = state.favorites.includes(path);
+      state.favorites = saved ? state.favorites.filter(x=>x!==path) : [path,...state.favorites];
+      if (saveReadingState(state)) { updateFavorite(); status.textContent = saved ? '已取消收藏':'已收藏'; }
+      else status.textContent = '浏览器无法保存收藏。';
+    });
+    window.addEventListener('storage', updateFavorite);
+    tools.querySelector('[data-kb-copy]')?.addEventListener('click',async () => {
+      try { const url = new URL(location.href); url.searchParams.delete('resume'); await navigator.clipboard.writeText(url.href); status.textContent = '链接已复制'; }
+      catch { status.textContent = '无法访问剪贴板，可复制地址栏链接。'; }
+    });
+    tools.querySelector('[data-kb-print]')?.addEventListener('click',() => window.print());
+    const progress = tools.querySelector<HTMLElement>('.kb-progress')!;
+    const bar = progress.firstElementChild as HTMLElement;
+    const top = tools.querySelector<HTMLButtonElement>('[data-kb-back-top]')!;
+    const last = readReadingState().visits.find(v=>v.path===path);
+    const visitTime = Date.now();
+    let visit: Visit = {path,visited:visitTime,progress:0,position:0};
+    let frame = 0, timer = 0;
+    const persist = () => { saveReadingState(updateVisit(readReadingState(),visit)); };
+    const update = () => {
+      frame = 0;
+      const height = document.documentElement.scrollHeight - innerHeight;
+      const position = Math.max(0,scrollY);
+      const percent = height > 0 ? Math.max(0,Math.min(100,Math.round(100*position/height))) : 100;
+      visit = {path,visited:visitTime,progress:percent,position};
+      bar.style.width = percent+'%'; progress.setAttribute('aria-valuenow',String(percent));
+      top.hidden = position < 500;
+      clearTimeout(timer); timer = window.setTimeout(persist,350);
+    };
+    const queue = () => { if(!frame) frame = requestAnimationFrame(update); };
+    top.addEventListener('click',() => window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+    const requestedResume = new URLSearchParams(location.search).get('resume') === '1';
+    if (requestedResume && last) {
+      const resume = () => { window.scrollTo(0,last.position); queue(); };
+      if (document.readyState === 'complete') resume(); else window.addEventListener('load',resume,{once:true});
+    } else { update(); persist(); }
+    window.addEventListener('scroll',queue,{passive:true}); window.addEventListener('resize',queue);
+    window.addEventListener('pagehide',persist);
+  }
+  const dialog = document.querySelector<HTMLDialogElement>('[data-kb-image-dialog]');
+  if (dialog) {
+    const large = dialog.querySelector<HTMLImageElement>('[data-kb-image-large]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-kb-image-caption]')!;
+    for (const img of document.querySelectorAll<HTMLImageElement>('.sl-markdown-content img')) {
+      if (img.closest('a,button')) continue;
+      img.tabIndex = 0; img.classList.add('kb-zoomable'); img.setAttribute('role','button');
+      img.setAttribute('aria-label','放大图片'+(img.alt?'：'+img.alt:''));
+      const open = () => { large.src = img.currentSrc || img.src; large.alt = img.alt; caption.textContent = img.alt; dialog.showModal(); };
+      img.addEventListener('click',open);
+      img.addEventListener('keydown',event=>{ if(event.key==='Enter'||event.key===' '){event.preventDefault();open();} });
+    }
+    dialog.querySelector('[data-kb-image-close]')?.addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+  }
+</script>

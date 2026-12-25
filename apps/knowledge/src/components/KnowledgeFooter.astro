@@ -1,0 +1,18 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import SectionNav from './SectionNav.astro';
+import { knowledgeTitle } from '../lib/navigation.mjs';
+const route = Astro.locals.starlightRoute;
+const portals = [
+  { label: '个人主页', href: import.meta.env.PUBLIC_HOME_URL },
+  { label: '博客', href: import.meta.env.PUBLIC_BLOG_URL },
+  { label: '信息库', href: import.meta.env.PUBLIC_INFO_URL },
+].filter(item => Boolean(item.href));
+---
+{route.hasSidebar && route.id.startsWith('topics/') && <Default />}
+<footer class="kb-site-footer not-content" data-pagefind-ignore>
+  <div><strong>{knowledgeTitle}</strong><span>基于 Astro · Starlight</span></div>
+  <SectionNav />
+  {portals.length > 0 && <nav class="kb-footer-links" aria-label="其他个人站点">{portals.map(item => <a href={item.href}>{item.label} ↗</a>)}</nav>}
+  <div class="kb-footer-links"><a href="/reading/">我的阅读</a><a href="/guide/">维护指南</a>{import.meta.env.PUBLIC_KNOWLEDGE_URL && <a href="/sitemap-index.xml">网站地图</a>}<a href="https://github.com/xuchenxu2004">GitHub</a></div>
+</footer>

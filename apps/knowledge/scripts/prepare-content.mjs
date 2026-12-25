@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import matter from 'gray-matter';
 import { readCatalog } from '../catalog.mts';
+import { tagSlug } from '../src/lib/tag-path.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outputParent = join(root, 'src/content');
@@ -38,10 +39,24 @@ if (existsSync(output) && !existsSync(join(output, ownership))) {
 const staging = mkdtempSync(join(outputParent, '.generated-docs-'));
 try {
   writeFileSync(join(staging, ownership), 'Generated from apps/knowledge/topics; edit source Markdown instead.\n');
-  for (const relative of ['index.md', 'tags/index.md']) {
+  // These are navigation pages, never individual knowledge documents or search hits.
+  for (const relative of ['index.md', 'posts/index.md', 'categories/index.md', 'archives/index.md', 'tags/index.md', 'search/index.md', 'about/index.md', 'reading/index.md']) {
     const page = matter(readFileSync(join(root, relative), 'utf8'));
-    writeDoc(staging, relative, { title: page.data.title, description: page.data.description, template: 'splash', pagefind: false }, '');
+    writeDoc(staging, relative, {
+      title: page.data.title,
+      description: page.data.description,
+      ...(relative === 'posts/index.md' ? { tableOfContents: false } : { template: 'splash' }),
+      ...(relative === 'index.md' ? { hero: { title: page.data.title } } : {}),
+      pagefind: false,
+      prev: false,
+      next: false,
+    }, '');
   }
+  const flatten = nodes => nodes.flatMap(node => [node, ...flatten(node.children)]);
+  const tags = new Set(flatten(catalog).filter(node => node.kind === 'article').flatMap(node => node.tags));
+  for (const tag of tags) writeDoc(staging, 'tags/'+tagSlug(tag)+'/index.md', {
+    title: '标签：'+tag, description: '按标签浏览公开文档。', template:'splash', pagefind:false, prev:false, next:false,
+  }, '');
   const guide = matter(readFileSync(join(root, 'guide/index.md'), 'utf8'));
   writeDoc(staging, 'guide/index.md', { title: guide.data.title || '内容维护指南' }, stripLeadingTitle(guide.content));
   for (const topic of catalog) generateNode(staging, topic);

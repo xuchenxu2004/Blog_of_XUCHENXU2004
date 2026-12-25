@@ -1,31 +1,29 @@
 ---
-import { catalog, allNodes, articles } from '../lib/catalog';
+import { articles } from '../lib/catalog';
 import NoteList from './NoteList.astro';
-const subtopics = allNodes.filter(node => node.kind === 'topic').length - catalog.length;
-const recent = articles.filter(node => node.updated).sort((a,b) => (b.updated || '').localeCompare(a.updated || '')).slice(0,5);
-const portals = [
-  { title: '个人主页', href: import.meta.env.PUBLIC_HOME_URL },
-  { title: '博客', href: import.meta.env.PUBLIC_BLOG_URL },
-  { title: '信息库', href: import.meta.env.PUBLIC_INFO_URL },
-].filter(item => Boolean(item.href));
+import TopicGrid from './TopicGrid.astro';
+const recent = [...articles].sort((a,b) => (b.updated || b.created || '').localeCompare(a.updated || a.created || '') || a.title.localeCompare(b.title,'zh-CN')).slice(0,6);
 ---
-<div class="kb-home not-content">
-  <section class="kb-intro">
-    <div><p>系统整理学习笔记、实践经验与跨主题知识。</p><div class="kb-stats" aria-label="知识库目录统计"><span><strong>{catalog.length}</strong> 个主题</span><span><strong>{subtopics}</strong> 个子目录</span><span><strong>{articles.length}</strong> 篇文档</span></div></div>
-    <div class="kb-actions"><a href="/tags/">标签索引</a><a href="/guide/">内容维护</a></div>
-  </section>
-  <nav class="kb-portal-bar" aria-label="其他站点">{portals.map(portal => <a href={portal.href}>{portal.title} ↗</a>)}</nav>
-  <section aria-labelledby="topic-heading">
-    <h2 id="topic-heading">知识目录</h2>
-    <div class="kb-topic-grid">
-      {catalog.map(topic => <article class="kb-topic-card">
-        <a class="kb-topic-heading" href={topic.url}><span class="kb-symbol" aria-hidden="true">▱</span><h3>{topic.title}</h3><span aria-hidden="true" class="kb-arrow">›</span></a>
-        <p>{topic.description}</p>
-        <ul>{topic.children.filter(child => child.kind === 'topic').map(child => <li><a href={child.url}>{child.title}</a></li>)}</ul>
-        {topic.children.some(child => child.kind === 'article') && <a class="kb-more" href={topic.url}>查看主题文档 →</a>}
-        <footer>{topic.articleCount} 篇文档</footer>
-      </article>)}
+<div class="kb-home kb-landing not-content">
+  <section aria-labelledby="kb-category-heading">
+    <div class="kb-section-header">
+      <h2 id="kb-category-heading">知识分类</h2>
+      <a href="/categories/">全部分类 <span aria-hidden="true">→</span></a>
     </div>
+    <TopicGrid />
   </section>
-  {recent.length > 0 && <section class="kb-recent"><h2>最近更新</h2><NoteList notes={recent}/></section>}
+  <section aria-labelledby="kb-recent-heading">
+    <div class="kb-section-header"><h2 id="kb-recent-heading">最近更新</h2><a href="/archives/">更新归档 <span aria-hidden="true">→</span></a></div>
+    {recent.length ? <NoteList notes={recent} location library /> : <div class="kb-empty">暂未收录公开文档。</div>}
+  </section>
 </div>
+<script>
+  // Preserve bookmarks of the former list-first homepage.
+  const params = new URLSearchParams(location.search);
+  const listKeys = ['q', 'topic', 'tag', 'sort'];
+  if (params.get('view') === 'topics') location.replace('/categories/');
+  else if (listKeys.some(key => params.has(key))) {
+    params.delete('view');
+    location.replace('/posts/?' + params.toString());
+  }
+</script>

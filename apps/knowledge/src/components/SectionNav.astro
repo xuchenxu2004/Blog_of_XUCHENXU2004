@@ -1,0 +1,12 @@
+---
+import { sectionLinks } from '../lib/navigation.mjs';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { normalized } from '../lib/catalog';
+const pathname = normalized(Astro.locals.starlightRoute.id);
+const { mobile = false } = Astro.props;
+---
+<nav class:list={['kb-section-nav', { 'kb-section-nav-mobile': mobile }]} aria-label="知识库导航">
+  {sectionLinks.map(({label,link}) => <a href={link} aria-current={normalized(link) === pathname ? 'page' : undefined}>{label}</a>)}
+  <a href="/search/" aria-current={pathname === 'search' ? 'page' : undefined}>搜索</a>
+  {mobile && <ThemeSelect /> }
+</nav>

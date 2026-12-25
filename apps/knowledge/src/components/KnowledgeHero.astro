@@ -1,0 +1,34 @@
+---
+import { catalog, articles, allNodes } from '../lib/catalog';
+const tags = new Set(articles.flatMap(note => note.tags));
+const subtopics = allNodes.filter(node => node.kind === 'topic').length - catalog.length;
+const stats = [
+  { label: '知识文档', count: articles.length, href: '/posts/' },
+  { label: '一级主题', count: catalog.length, href: '/categories/' },
+  { label: '子主题', count: subtopics, href: '/categories/' },
+  { label: '标签', count: tags.size, href: '/tags/' },
+];
+---
+<section class="kb-hero not-content">
+  <div class="kb-hero-copy">
+    <h1 id="_top">个人知识库</h1>
+    <p>系统整理学习笔记、实践经验与跨主题知识。沿着主题探索，或直接检索所需的文档。</p>
+    <form class="kb-hero-search" action="/search/" method="get" role="search">
+      <label class="kb-visually-hidden" for="kb-home-search">全文搜索知识库</label>
+      <input id="kb-home-search" name="q" type="search" placeholder="搜索知识点或正文…" required />
+      <button type="submit">搜索</button>
+    </form>
+    <div class="kb-hero-actions">
+      <a class="kb-primary-link" href="/categories/">浏览知识分类</a>
+      <a class="kb-secondary-link" href="/posts/">全部文档 <span aria-hidden="true">→</span></a>
+      <a class="kb-text-link" href="/reading/">我的阅读</a>
+    </div>
+  </div>
+  <div class="kb-hero-status" aria-label="知识库统计">
+    <div class="kb-hero-status-header"><strong>知识库概况</strong></div>
+    <div class="kb-hero-stats">
+      {stats.map(({label,count,href}) => <a href={href}><strong>{count}</strong><span>{label}</span></a>)}
+    </div>
+    <a class="kb-status-link" href="/archives/">查看更新记录 <span aria-hidden="true">↗</span></a>
+  </div>
+</section>

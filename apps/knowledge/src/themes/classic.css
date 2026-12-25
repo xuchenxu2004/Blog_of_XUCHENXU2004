@@ -1,0 +1,16 @@
+:root {
+  --sl-color-accent-low: #233e42;
+  --sl-color-accent: #8bc4c8;
+  --sl-color-accent-high: #d3eeed;
+  --sl-font-system: -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;
+  --sl-content-width: 53rem;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e0eeed;
+  --sl-color-accent: #2d6372;
+  --sl-color-accent-high: #204a57;
+  --kb-line: #dce4e5;
+  --kb-card: #f8faf9;
+}
+
+@media(max-width:75rem) { .kb-section-nav-mobile { display:flex; } }

@@ -1,10 +1,30 @@
 ---
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import KnowledgeHome from './KnowledgeHome.astro';
+import ArticleDirectory from './ArticleDirectory.astro';
+import CategoryDirectory from './CategoryDirectory.astro';
+import ArchiveDirectory from './ArchiveDirectory.astro';
 import TopicDirectory from './TopicDirectory.astro';
 import TagDirectory from './TagDirectory.astro';
+import KnowledgeSearch from './KnowledgeSearch.astro';
+import KnowledgeAbout from './KnowledgeAbout.astro';
+import ReadingDirectory from './ReadingDirectory.astro';
+import RelatedNotes from './RelatedNotes.astro';
+import { tagPath } from '../lib/tag-path.mjs';
+import { articles } from '../lib/catalog';
 import { nodeFor, normalized } from '../lib/catalog';
+const { Renderer = Default } = Astro.props;
 const routeId = normalized(Astro.locals.starlightRoute.id);
 const current = nodeFor(routeId);
+const selectedTag = routeId.startsWith('tags/') ? [...new Set(articles.flatMap(n=>n.tags))].find(tag=>normalized(tagPath(tag))===routeId) : undefined;
 ---
-{routeId === '' ? <KnowledgeHome /> : routeId === 'tags' ? <TagDirectory/> : <><Default><slot /></Default>{current?.kind === 'topic' && <TopicDirectory node={current}/>}</>}
+{routeId === '' ? <KnowledgeHome />
+  : routeId === 'posts' ? <ArticleDirectory />
+  : routeId === 'categories' ? <CategoryDirectory />
+  : routeId === 'archives' ? <ArchiveDirectory />
+  : routeId === 'tags' ? <TagDirectory />
+  : selectedTag ? <TagDirectory selectedTag={selectedTag} />
+  : routeId === 'reading' ? <ReadingDirectory />
+  : routeId === 'search' ? <KnowledgeSearch />
+  : routeId === 'about' ? <KnowledgeAbout />
+  : <><Renderer><slot /></Renderer>{current?.kind === 'topic' && <TopicDirectory node={current}/>}<Fragment>{current?.kind === 'article' && <RelatedNotes article={current}/>}</Fragment></>}

@@ -1,0 +1,43 @@
+---
+import Search from 'virtual:starlight/components/Search';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import NovaMobileMenuToggle from 'starlight-theme-nova/components/MobileMenuToggle.astro';
+import ReadingSettings from './ReadingSettings.astro';
+import { sectionLinks, knowledgeTitle } from '../lib/navigation.mjs';
+import { normalized, nodeFor } from '../lib/catalog';
+const route = Astro.locals.starlightRoute;
+const id = normalized(route.id);
+const current = nodeFor(id);
+const active = (link: string) => normalized(link) === id ||
+  (link === '/categories/' && current?.kind === 'topic') ||
+  (link === '/posts/' && current?.kind === 'article') ||
+  (link === '/tags/' && id.startsWith('tags/'));
+const { nova = true } = Astro.props;
+---
+<div class:list={['kb-header', { 'kb-header-classic': !nova }]} data-pagefind-ignore>
+  <a class="kb-brand" href="/" aria-label={knowledgeTitle}><span class="kb-brand-name">XUCHENXU2004</span><span class="kb-brand-label">知识库</span></a>
+  <nav class="kb-primary-nav" aria-label="站点导航">
+    {sectionLinks.map(({label,link}) => <a href={link} aria-current={active(link) ? (normalized(link) === id ? 'page' : 'location') : undefined}>{label}</a>)}
+  </nav>
+  <div class="kb-header-actions">
+    <div class="kb-header-search"><Search /></div>
+    {route.hasSidebar && <button type="button" class="kb-icon-button kb-desktop-reader" data-reader-toggle="nav" aria-label="切换左侧导航" title="切换左侧导航" aria-pressed="false"><span aria-hidden="true">◧</span></button>}
+    {route.toc && <button type="button" class="kb-icon-button kb-desktop-reader" data-reader-toggle="toc" aria-label="切换右侧目录" title="切换右侧目录" aria-pressed="false"><span aria-hidden="true">◨</span></button>}
+    <a class="kb-icon-button kb-reading-link" href="/reading/" title="我的阅读" aria-label="我的阅读"><span aria-hidden="true">☆</span></a>
+    <button class="kb-icon-button" type="button" data-kb-settings-open aria-label="外观与阅读设置" title="外观与阅读设置"><span aria-hidden="true">⚙︎</span></button>
+    <div class="kb-theme-toggle"><ThemeSelect /></div>
+    {nova && route.hasSidebar ? <div class="kb-mobile-menu"><NovaMobileMenuToggle /></div> : !route.hasSidebar && <button type="button" class="kb-icon-button kb-mobile-menu" data-kb-nav-open aria-label="打开站点导航" title="打开站点导航">☰</button>}
+  </div>
+  {!route.hasSidebar && <dialog class="kb-dialog kb-mobile-nav-dialog" data-kb-nav-dialog aria-labelledby="kb-nav-title">
+    <div class="kb-dialog-heading"><h2 id="kb-nav-title">站点导航</h2><button type="button" data-kb-nav-close class="kb-icon-button" aria-label="关闭导航">×</button></div>
+    <nav class="kb-mobile-links" aria-label="站点导航">{[...sectionLinks,{label:'全文搜索',link:'/search/'},{label:'我的阅读',link:'/reading/'}].map(({label,link}) => <a href={link} aria-current={active(link) ? 'page' : undefined}>{label}<span aria-hidden="true">›</span></a>)}</nav>
+  </dialog>}
+  <ReadingSettings />
+</div>
+<script>
+  document.querySelector('.kb-theme-toggle astro-theme-toggle')?.setAttribute('aria-label','切换明暗模式');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-kb-nav-dialog]');
+  document.querySelector('[data-kb-nav-open]')?.addEventListener('click', () => dialog?.showModal());
+  document.querySelector('[data-kb-nav-close]')?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+</script>

@@ -1,0 +1,8 @@
+---
+import { articles, trailFor, type CatalogNode } from '../lib/catalog';
+import NoteList from './NoteList.astro';
+const { article } = Astro.props as { article: CatalogNode };
+const parent = trailFor(article.url).at(-2)?.url;
+const related = articles.filter(n=>n.url!==article.url).map(n=>({n, score:n.tags.filter(t=>article.tags.includes(t)).length*2+(trailFor(n.url).at(-2)?.url===parent?1:0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score || (b.n.updated||b.n.created||'').localeCompare(a.n.updated||a.n.created||'')).slice(0,3).map(x=>x.n);
+---
+{related.length>0 && <section class="kb-related not-content" data-pagefind-ignore><h2>相关知识</h2><NoteList notes={related} location library /></section>}

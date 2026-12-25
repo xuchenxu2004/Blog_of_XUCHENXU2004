@@ -1,0 +1,22 @@
+---
+import { catalog } from '../lib/catalog';
+const symbols: Record<string,string> = {
+  ai: '◈', 'computer-science': '⌘', 'humanities-social-sciences': '◇', languages: '文',
+  'mathematics-statistics': '∑', photography: '◉', 'sports-science': '↗', tools: '⚙︎',
+};
+---
+<div class="kb-topic-grid">
+  {catalog.map(topic => {
+    const key = topic.url.split('/').filter(Boolean).at(-1) || '';
+    const subtopics = topic.children.filter(child => child.kind === 'topic');
+    return <article class="kb-topic-card" data-kb-topic-card data-topic-keywords={[topic.title,topic.description,...subtopics.map(s=>s.title)].join(' ')} data-topic-count={topic.articleCount}>
+      <a class="kb-topic-heading" href={topic.url}>
+        <span class="kb-symbol" aria-hidden="true">{symbols[key] || '▱'}</span>
+        <h3>{topic.title}</h3><span aria-hidden="true" class="kb-arrow">›</span>
+      </a>
+      <p>{topic.description}</p>
+      {subtopics.length > 0 && <ul>{subtopics.map(child => <li><a href={child.url}>{child.title}<span class="kb-subtopic-count" aria-label={child.articleCount+'篇文档'}>{child.articleCount}</span></a></li>)}</ul>}
+      <footer><span>{subtopics.length} 个子主题</span><strong>{topic.articleCount} 篇文档</strong></footer>
+    </article>;
+  })}
+</div>

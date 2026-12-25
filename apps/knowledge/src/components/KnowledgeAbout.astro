@@ -1,0 +1,26 @@
+---
+const portals = [
+  { label: '个人主页', text: '个人介绍与项目入口', href: import.meta.env.PUBLIC_HOME_URL },
+  { label: '技术博客', text: '技术实践、观点与项目记录', href: import.meta.env.PUBLIC_BLOG_URL },
+  { label: '信息库', text: '已整理的外部资源与参考信息', href: import.meta.env.PUBLIC_INFO_URL },
+].filter(item => Boolean(item.href));
+---
+<div class="kb-wide-page kb-about not-content">
+  <section>
+    <h2>知识库的定位</h2>
+    <p>这是一个按主题积累、持续更新的个人知识库。学习笔记、技术知识、实践经验与跨学科资料都按稳定的主题目录组织，以便日后查找和补充。</p>
+  </section>
+  <section>
+    <h2>收录范围</h2>
+    <p>按数学与统计、计算机科学、人工智能、软件与工具、语言学习、运动科学、摄影技术和人文社会等主题维护学习笔记、概念总结、技术记录与实践方法。</p>
+    <a class="kb-text-link" href="/categories/">浏览知识分类 →</a>
+  </section>
+  <section>
+    <h2>内容与维护</h2>
+    <p>笔记采用 Markdown 编写。公开站点仅显示经过筛选的公开内容，私人笔记不自动同步到网站。</p>
+    <a class="kb-secondary-link" href="/guide/">阅读内容维护指南 <span aria-hidden="true">→</span></a>
+  </section>
+  <section><h2>如何使用</h2><ul class="kb-about-list"><li>从<a href="/categories/">分类目录</a>探索某个主题，或使用<a href="/posts/">全部文档</a>组合筛选。</li><li>通过<a href="/search/">全文搜索</a>定位正文，再点击对应章节。</li><li>使用顶部阅读设置调整字体、字号和侧栏；文章支持收藏、打印及继续阅读。</li></ul></section>
+  <section><h2>本机数据与公开范围</h2><p>阅读偏好、收藏和最近阅读记录仅存储在当前浏览器。此功能不需要用户账号，也不会自动同步至 Obsidian 或其他设备。公开范围由文章发布状态决定。</p></section>
+  {portals.length > 0 && <section><h2>其他个人站点</h2><div class="kb-subtopic-grid">{portals.map(item => <a class="kb-subtopic-card" href={item.href}><strong>{item.label} <span aria-hidden="true">↗</span></strong><p>{item.text}</p></a>)}</div></section>}
+</div>

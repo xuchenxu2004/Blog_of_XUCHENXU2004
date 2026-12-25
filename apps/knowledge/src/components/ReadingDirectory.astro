@@ -1,0 +1,57 @@
+---
+import { articles } from '../lib/catalog';
+import NoteList from './NoteList.astro';
+---
+<div class="kb-wide-page kb-reading-page not-content" data-kb-reading-page>
+  <p class="kb-page-description">收藏与最近阅读记录只保存在当前浏览器，不会同步到其他设备。</p>
+  <div class="kb-reading-tabs" role="group" aria-label="阅读记录类型"><button class="kb-button" data-reading-tab="favorites" aria-pressed="true">我的收藏</button><button class="kb-button" data-reading-tab="visits" aria-pressed="false">最近阅读</button><button class="kb-button kb-clear-history" data-clear-history hidden>清空阅读记录</button></div>
+  <p role="status" data-reading-count></p>
+  <div class="kb-empty" data-reading-empty>还没有收藏。浏览文档后可点击收藏。</div>
+  <div data-reading-list></div>
+  <template data-reading-template><NoteList notes={articles} location library filterable /></template>
+  <noscript><p>本机阅读记录需要启用 JavaScript。</p></noscript>
+  <a class="kb-secondary-link" href="/posts/">浏览全部文档 →</a>
+</div>
+<script>
+  import { readReadingState, saveReadingState, normalizePath } from '../lib/reading-store';
+  const root = document.querySelector<HTMLElement>('[data-kb-reading-page]');
+  if (root) {
+    const template = root.querySelector<HTMLTemplateElement>('[data-reading-template]')!;
+    const rows = new Map([...template.content.querySelectorAll<HTMLAnchorElement>('[data-kb-note]')].map(row=>[normalizePath(row.getAttribute('href')||''),row]));
+    const list = root.querySelector<HTMLElement>('[data-reading-list]')!;
+    const empty = root.querySelector<HTMLElement>('[data-reading-empty]')!;
+    const count = root.querySelector<HTMLElement>('[data-reading-count]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear-history]')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-reading-tab]')];
+    let tab = 'favorites';
+    const render = () => {
+      const state = readReadingState();
+      const entries = (tab==='favorites'?state.favorites:state.visits.map(v=>v.path)).filter(path=>rows.has(path));
+      list.replaceChildren(); list.className = 'kb-note-list kb-library-list';
+      for (const path of entries) {
+        const row = rows.get(path)!.cloneNode(true) as HTMLAnchorElement;
+        if (tab==='visits') {
+          const v=state.visits.find(x=>x.path===path)!;
+          const meta=document.createElement('small');
+          meta.className='kb-reading-progress'; meta.textContent='阅读 '+v.progress+'% · '+new Date(v.visited).toLocaleDateString('zh-CN');
+          row.querySelector('.kb-note-details')?.append(meta);
+          row.href=path+'?resume=1';
+        } else {
+          const wrapper=document.createElement('div'); wrapper.className='kb-saved-row';
+          const remove=document.createElement('button'); remove.type='button'; remove.className='kb-button'; remove.textContent='取消收藏'; remove.setAttribute('aria-label','取消收藏 '+row.dataset.title);
+          remove.addEventListener('click',()=>{const latest=readReadingState();latest.favorites=latest.favorites.filter(x=>x!==path);saveReadingState(latest);render();});
+          wrapper.append(row,remove);list.append(wrapper);continue;
+        }
+        list.append(row);
+      }
+      count.textContent=entries.length+' 篇文档'; empty.hidden=entries.length>0;
+      empty.textContent=tab==='favorites'?'还没有收藏。浏览文档后可点击收藏。':'尚无阅读记录。';
+      tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.readingTab===tab)));
+      clear.hidden=tab!=='visits'||entries.length===0;
+    };
+    tabs.forEach(button=>button.addEventListener('click',()=>{tab=button.dataset.readingTab||'favorites';render();}));
+    clear.addEventListener('click',()=>{if(!confirm('清空当前浏览器的最近阅读记录？收藏不会删除。'))return;const state=readReadingState();state.visits=[];saveReadingState(state);render();});
+    window.addEventListener('storage',render);
+    render();
+  }
+</script>

@@ -1,13 +1,35 @@
 ---
-import type { CatalogNode } from '../lib/catalog';
+import { flatten, type CatalogNode } from '../lib/catalog';
 import NoteList from './NoteList.astro';
+import ArticleDirectory from './ArticleDirectory.astro';
 interface Props { node: CatalogNode; }
 const { node } = Astro.props;
-const topics = node.children.filter(child => child.kind === 'topic');
-const notes = node.children.filter(child => child.kind === 'article');
+const topics = node.children.filter(child=>child.kind==='topic');
+const notes = node.children.filter(child=>child.kind==='article');
+const populated = topics.filter(topic=>topic.articleCount>0);
 ---
 <div class="kb-directory not-content">
-  {topics.length > 0 && <section><h2>子目录</h2><div class="kb-subtopic-grid">{topics.map(topic => <a class="kb-subtopic-card" href={topic.url}><strong>{topic.title} <span aria-hidden="true">›</span></strong><p>{topic.description}</p><small>{topic.articleCount} 篇文档</small></a>)}</div></section>}
-  {notes.length > 0 && <section><h2>文档</h2><NoteList notes={notes}/></section>}
-  {topics.length === 0 && notes.length === 0 && <div class="kb-empty">暂未收录文档。</div>}
+  <div class="kb-category-summary"><span>{node.articleCount} 篇文档</span>{topics.length>0&&<span>{topics.length} 个子目录</span>}<a href="/categories/">全部分类 →</a></div>
+  {topics.length>0 && <section class="kb-topic-browser" data-kb-topic-browser>
+    <div class="kb-section-header"><h2>子目录</h2><div class="kb-list-actions"><button class="kb-button" type="button" data-expand>全部展开</button><button class="kb-button" type="button" data-collapse>全部收起</button></div></div>
+    <div class="kb-topic-groups">{topics.map(topic=>{
+      const descendant=flatten(topic.children).filter(n=>n.kind==='article').sort((a,b)=>(b.updated||b.created||'').localeCompare(a.updated||a.created||''));
+      return <details open={populated.length===1&&topic.articleCount>0}>
+        <summary><span>{topic.title}</span><small>{topic.articleCount} 篇</small></summary>
+        <div class="kb-topic-details"><p>{topic.description}</p>
+          {descendant.length>0 ? <NoteList notes={descendant.slice(0,5)} library location /> : <p class="kb-muted">此子目录暂未收录公开文档。</p>}
+          <a class="kb-text-link" href={topic.url}>进入{topic.title}目录{descendant.length>5?'（全部 '+descendant.length+' 篇）':''} →</a>
+        </div>
+      </details>;
+    })}</div>
+  </section>}
+  {notes.length>0 && <section><h2>{topics.length?'本级文档':'全部文档'}</h2><ArticleDirectory subset={notes} scoped /></section>}
+  {node.articleCount===0 && topics.length===0 && <div class="kb-empty">此主题暂未收录公开文档。</div>}
 </div>
+<script>
+  for(const root of document.querySelectorAll<HTMLElement>('[data-kb-topic-browser]')){
+    const groups=[...root.querySelectorAll<HTMLDetailsElement>('.kb-topic-groups>details')];
+    root.querySelector('[data-expand]')?.addEventListener('click',()=>groups.forEach(d=>d.open=true));
+    root.querySelector('[data-collapse]')?.addEventListener('click',()=>groups.forEach(d=>d.open=false));
+  }
+</script>

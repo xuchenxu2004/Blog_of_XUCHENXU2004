@@ -1,0 +1,99 @@
+---
+import { catalog, articles, flatten, trailFor, type CatalogNode } from '../lib/catalog';
+import NoteList from './NoteList.astro';
+interface Props { subset?: CatalogNode[]; scoped?: boolean; omitTags?: boolean; }
+const { subset, scoped = false, omitTags = false } = Astro.props;
+const source = subset ?? articles;
+const tags = [...new Set(source.flatMap(note => note.tags))].sort((a,b) => a.localeCompare(b,'zh-CN'));
+const dateFor = (note: CatalogNode) => note.updated || note.created || '';
+const notes = [...source].sort((a,b) => dateFor(b).localeCompare(dateFor(a)) || a.title.localeCompare(b.title,'zh-CN'));
+const groups = catalog.map(root => ({root, nodes:flatten([root]).filter(n=>n.kind==='topic')}));
+---
+<div class="kb-home kb-library not-content" data-kb-library>
+  {!scoped && !omitTags && <p class="kb-page-description">按主题、标签或关键词筛选全部公开笔记。</p>}
+  <section aria-label="知识文档">
+    <div class="kb-library-controls" data-kb-controls hidden>
+      <label class="kb-library-search">筛选文档<input type="search" data-kb-query placeholder="标题、摘要、主题或标签" autocomplete="off"/></label>
+      <label hidden={scoped}>主题 / 子主题<select data-kb-topic><option value="">全部主题</option>{groups.map(({root,nodes})=><optgroup label={root.title}>{nodes.map(topic=><option value={topic.url}>{topic===root?'全部 '+root.title:trailFor(topic.url).slice(1).map(t=>t.title).join(' / ')}（{topic.articleCount}）</option>)}</optgroup>)}</select></label>
+      <label hidden={omitTags}>标签<select data-kb-tag><option value="">全部标签</option>{tags.map(tag => <option value={tag}>{tag}</option>)}</select></label>
+      <label>排序<select data-kb-sort><option value="recent">最近更新</option><option value="oldest">最早更新</option><option value="title">标题</option></select></label>
+    </div>
+    <div class="kb-library-results">
+      <span role="status" data-kb-count>{notes.length} 篇文档</span>
+      <div class="kb-list-actions"><button type="button" data-kb-reset hidden>清除筛选</button><div class="kb-view-switch" data-kb-views hidden role="group" aria-label="列表显示方式"><button type="button" data-kb-view="detail" aria-pressed="true">详细</button><button type="button" data-kb-view="compact" aria-pressed="false">紧凑</button></div></div>
+    </div>
+    <NoteList notes={notes} location filterable library />
+    <div class="kb-empty" data-kb-empty hidden>没有符合当前筛选条件的文档。</div>
+    {notes.length === 0 && <div class="kb-empty">暂未收录公开文档。</div>}
+    <div class="kb-pagination" data-kb-pagination hidden>
+      <button type="button" class="kb-button" data-kb-prev>‹ 上一页</button>
+      <span data-kb-page></span>
+      <button type="button" class="kb-button" data-kb-next>下一页 ›</button>
+      <label>每页 <select data-kb-size><option value="20">20</option><option value="40">40</option><option value="80">80</option></select></label>
+    </div>
+  </section>
+</div>
+<script>
+  import { matchesLibraryEntry, compareLibraryEntries, paginate } from '../lib/library-filters';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-kb-library]')) {
+    const query = root.querySelector<HTMLInputElement>('[data-kb-query]')!;
+    const topic = root.querySelector<HTMLSelectElement>('[data-kb-topic]')!;
+    const tag = root.querySelector<HTMLSelectElement>('[data-kb-tag]')!;
+    const sort = root.querySelector<HTMLSelectElement>('[data-kb-sort]')!;
+    const size = root.querySelector<HTMLSelectElement>('[data-kb-size]')!;
+    const count = root.querySelector<HTMLElement>('[data-kb-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-kb-empty]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-kb-reset]')!;
+    const list = root.querySelector<HTMLElement>('.kb-note-list')!;
+    const pagination = root.querySelector<HTMLElement>('[data-kb-pagination]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-kb-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-kb-next]')!;
+    const pageText = root.querySelector<HTMLElement>('[data-kb-page]')!;
+    const views = [...root.querySelectorAll<HTMLButtonElement>('[data-kb-view]')];
+    const entries = [...list.querySelectorAll<HTMLElement>('[data-kb-note]')].map(row => ({ row, entry: {
+      title: row.dataset.title || '', keywords: row.dataset.keywords || '', topic: row.dataset.topic || '',
+      date: row.dataset.date || '', tags: JSON.parse(row.dataset.tags || '[]') as string[],
+    } }));
+    const params = new URLSearchParams(location.search);
+    const trackURL = document.querySelectorAll('[data-kb-library]').length === 1;
+    const restore = (select: HTMLSelectElement,key: string) => {
+      const value = params.get(key);
+      if (value && !select.closest('label')?.hidden && [...select.options].some(option=>option.value===value)) select.value=value;
+    };
+    query.value = params.get('q') || '';
+    restore(topic,'topic'); restore(tag,'tag'); restore(sort,'sort'); restore(size,'size');
+    let page = Number(params.get('page')||1);
+    let view = params.get('view')==='compact'?'compact':'detail';
+    let lastSort = ''; let ordered = [...entries]; let timer = 0;
+    function filter() {
+      if (lastSort!==sort.value) { ordered=[...entries].sort((a,b)=>compareLibraryEntries(a.entry,b.entry,sort.value)); lastSort=sort.value; }
+      const matches = ordered.filter(({entry})=>matchesLibraryEntry(entry,{query:query.value,topic:topic.value,tag:tag.value}));
+      const result = paginate(matches,page,Number(size.value)); page=result.page;
+      list.replaceChildren(...result.items.map(x=>x.row)); list.dataset.view=view;
+      count.textContent = result.total === entries.length ? result.total+' 篇文档' : result.total+' / '+entries.length+' 篇文档';
+      empty.hidden = result.total>0 || entries.length===0;
+      reset.hidden = !query.value && !topic.value && !tag.value && sort.value==='recent';
+      pagination.hidden = entries.length<=20 && result.totalPages<=1;
+      prev.disabled=page<=1;next.disabled=page>=result.totalPages;
+      pageText.textContent=page+' / '+result.totalPages+' 页';
+      for (const button of views) button.setAttribute('aria-pressed',String(button.dataset.kbView===view));
+      if (trackURL) {
+        const url = new URL(location.href);
+        for (const [key,value] of [['q',query.value.trim()],['topic',topic.value],['tag',tag.value],['sort',sort.value==='recent'?'':sort.value],['page',page>1?String(page):''],['size',size.value==='20'?'':size.value],['view',view==='detail'?'':view]]) {
+          if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
+        }
+        history.replaceState(history.state,'',url);
+      }
+    }
+    const restart=()=>{page=1;filter();};
+    query.addEventListener('input',()=>{clearTimeout(timer);timer=window.setTimeout(restart,120);});
+    for (const control of [topic,tag,sort,size]) control.addEventListener('change',restart);
+    reset.addEventListener('click',()=>{query.value='';topic.value='';tag.value='';sort.value='recent';restart();query.focus();});
+    prev.addEventListener('click',()=>{page--;filter();count.scrollIntoView({block:'nearest'});});
+    next.addEventListener('click',()=>{page++;filter();count.scrollIntoView({block:'nearest'});});
+    views.forEach(button=>button.addEventListener('click',()=>{view=button.dataset.kbView||'detail';filter();}));
+    root.querySelector<HTMLElement>('[data-kb-controls]')!.hidden = false;
+    root.querySelector<HTMLElement>('[data-kb-views]')!.hidden = false;
+    filter();
+  }
+</script>

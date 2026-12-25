@@ -1,0 +1,7 @@
+/* Keep Nova's original chrome, typography, palette and light/dark behavior.
+   These tokens adapt only the knowledge-specific cards and controls. */
+:root {
+  --kb-line: var(--sl-color-gray-5);
+  --kb-card: color-mix(in srgb, var(--sl-color-bg) 96%, var(--sl-color-text) 4%);
+  --kb-highlight: color-mix(in srgb, var(--sl-color-bg) 88%, var(--sl-color-text) 12%);
+}

@@ -1,0 +1,23 @@
+---
+import { catalog, articles } from '../lib/catalog';
+import TopicGrid from './TopicGrid.astro';
+---
+<div class="kb-wide-page not-content" data-kb-category-directory>
+  <p class="kb-page-description">{catalog.length} 个一级主题，{articles.length} 篇公开文档。选择主题进入独立目录。</p>
+  <div class="kb-category-filter"><label>搜索分类<input type="search" data-kb-category-query placeholder="输入主题或子主题"/></label><label class="kb-inline-check"><input type="checkbox" data-kb-populated /> 仅显示有文档的主题</label></div>
+  <p role="status" data-kb-category-count>{catalog.length} 个主题</p>
+  <TopicGrid />
+  <div class="kb-empty" data-kb-category-empty hidden>没有匹配的主题。</div>
+</div>
+<script>
+  const root=document.querySelector<HTMLElement>('[data-kb-category-directory]');
+  if(root){
+    const input=root.querySelector<HTMLInputElement>('[data-kb-category-query]')!;
+    const populated=root.querySelector<HTMLInputElement>('[data-kb-populated]')!;
+    const cards=[...root.querySelectorAll<HTMLElement>('[data-kb-topic-card]')];
+    const count=root.querySelector<HTMLElement>('[data-kb-category-count]')!;
+    const empty=root.querySelector<HTMLElement>('[data-kb-category-empty]')!;
+    const render=()=>{let n=0;for(const card of cards){const match=(!populated.checked||Number(card.dataset.topicCount)>0)&&input.value.toLowerCase().trim().split(/\s+/).every(q=>(card.dataset.topicKeywords||'').toLowerCase().includes(q));card.hidden=!match;if(match)n++;}count.textContent=n+' / '+cards.length+' 个主题';empty.hidden=n>0;};
+    input.addEventListener('input',render);populated.addEventListener('change',render);
+  }
+</script>

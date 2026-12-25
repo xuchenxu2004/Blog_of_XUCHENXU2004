@@ -1,0 +1,55 @@
+---
+const translations = {
+  placeholder: '搜索知识库正文…',
+  ...Object.fromEntries(Object.entries(Astro.locals.t.all()).filter(([key]) => key.startsWith('pagefind.')).map(([key,value]) => [key.replace('pagefind.',''),value])),
+};
+---
+<div class="kb-wide-page kb-search-page not-content">
+  <p class="kb-page-description">输入关键词查找标题、正文和章节；结果可按一级主题、子主题和标签缩小范围。</p>
+  <div id="kb-fulltext" data-translations={JSON.stringify(translations)}></div>
+  <p data-kb-search-status role="status">正在加载搜索索引…</p>
+  <a class="kb-secondary-link" href="/posts/">改用文档筛选 <span aria-hidden="true">→</span></a>
+  <noscript><p>启用 JavaScript 后可使用全文搜索，也可以浏览全部文档。</p></noscript>
+</div>
+<script>
+  const target = document.querySelector<HTMLElement>('#kb-fulltext');
+  const status = document.querySelector<HTMLElement>('[data-kb-search-status]');
+  if (target && status) {
+    if (import.meta.env.DEV) {
+      status.textContent = '全文搜索需要构建后的站点。开发模式下，请使用文档筛选。';
+    } else {
+      type SearchUI = { triggerSearch: (query: string) => void };
+      type PagefindWindow = Window & { PagefindUI?: new (opts: object) => SearchUI };
+      const win = window as PagefindWindow;
+      const css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = '/pagefind/pagefind-ui.css'; document.head.append(css);
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = () => {
+        if (!win.PagefindUI) { status.textContent = '搜索组件无法加载。请使用文档筛选。'; return; }
+        const ui = new win.PagefindUI({
+          element: '#kb-fulltext', bundlePath: '/pagefind/', baseUrl: '/',
+          showImages: false, showSubResults: true,
+          translations: JSON.parse(target.dataset.translations || '{}'),
+        });
+        status.hidden = true;
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) ui.triggerSearch(q);
+        const syncQuery = (input: HTMLInputElement) => {
+          const url = new URL(location.href);
+          if (input.value.trim()) url.searchParams.set('q',input.value.trim()); else url.searchParams.delete('q');
+          history.replaceState(history.state, '', url);
+        };
+        target.addEventListener('input', (event) => {
+          const input = event.target;
+          if (input instanceof HTMLInputElement && ['text','search'].includes(input.type)) {
+            syncQuery(input);
+          }
+        });
+        target.addEventListener('click',event=>{if((event.target as HTMLElement).closest('.pagefind-ui__search-clear')) requestAnimationFrame(()=>{const input=target.querySelector<HTMLInputElement>('input[type=search],input[type=text]');if(input)syncQuery(input);});});
+      };
+      script.onerror = () => { status.textContent = '搜索索引加载失败，请重试或使用文档筛选。'; };
+      document.head.append(script);
+    }
+  }
+</script>
