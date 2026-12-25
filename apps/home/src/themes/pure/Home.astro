@@ -55,6 +55,7 @@ const portals = [
             <span class="portal-copy"><strong>{item.title} <Icon name="arrow" size={17}/></strong><span>{item.text}</span></span>
           </a> : <div class="portal-card unavailable"><span class="portal-icon"><Icon name={item.icon} size={23}/></span><span class="portal-copy"><strong>{item.title}</strong><span>{t.knowledgeStatus}</span></span></div>)}
         </div>
+        <a class="section-more" href={site.mc}>{t.mcTitle}<Icon name="right" size={16}/></a>
       </Section>
       <Section id="projects" title={t.projectsTitle}>
         <a class="project-card" href={site.source}>

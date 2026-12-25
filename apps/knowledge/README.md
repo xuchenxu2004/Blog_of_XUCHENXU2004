@@ -1,4 +1,4 @@
-# Xu. 知识库
+# XUCHENXU2004 知识库
 
 使用 Astro + Starlight 独立静态站点，原有 Markdown 目录、稳定 URL、图片与本地发布台兼容保留。旧实验文章不自动导入。
 

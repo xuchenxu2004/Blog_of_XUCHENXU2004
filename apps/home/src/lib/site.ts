@@ -14,6 +14,7 @@ export const site = {
   blog: import.meta.env.PUBLIC_BLOG_URL || (import.meta.env.DEV ? 'http://127.0.0.1:5175' : null),
   info: import.meta.env.PUBLIC_INFO_URL || (import.meta.env.DEV ? 'http://127.0.0.1:5176' : null),
   // Set a public photo path here once the owner has selected an avatar.
+  mc: import.meta.env.PUBLIC_MC_URL || 'https://mc.xuchenxu2004.com',
   avatar: null as string | null,
 };
 
@@ -47,6 +48,7 @@ export const copy = {
     spaceTitle: '内容与资源', spaceText: '文章、主题知识与精选互联网资源。',
     knowledgeTitle: '知识库', knowledgeText: '把学习笔记、技术实践与经验按主题整理起来。', knowledgeStatus: '待部署', enterKnowledge: '进入知识库',
     blogTitle: '个人博客', blogText: '记录技术实践、生活经历与个人想法。', enterBlog: '进入博客', infoTitle: '信息库', infoText: '筛选与归档值得保留的互联网资源。', enterInfo: '浏览信息库',
+    mcTitle: 'Minecraft 专题博客',
     githubText: '代码、项目与开发记录。', visitGithub: '访问 GitHub',
     projectsTitle: '个人项目', projectTitle: '个人网站', projectText: '一个可以不断生长的个人空间，包含独立主页、双语体验和知识库。', source: '查看源代码',
     lifeTitle: '生活与摄影', lifeText: '学习之外，也有骑过的路、拍下的风景和读过的书。',
@@ -68,6 +70,7 @@ export const copy = {
     spaceTitle: 'Content & resources', spaceText: 'Articles, structured knowledge, and curated resources.',
     knowledgeTitle: 'Knowledge base', knowledgeText: 'Learning notes, technical experiments, and useful things organized by topic.', knowledgeStatus: 'Awaiting deployment', enterKnowledge: 'Open knowledge base',
     blogTitle: 'Personal blog', blogText: 'Technical projects, life experiences, and personal reflections.', enterBlog: 'Read the blog', infoTitle: 'Info hub', infoText: 'Curated internet resources worth keeping.', enterInfo: 'Explore resources',
+    mcTitle: 'Minecraft blog',
     githubText: 'Code, projects, and development notes.', visitGithub: 'Visit GitHub',
     projectsTitle: 'Projects', projectTitle: 'Personal website', projectText: 'A personal space that can grow over time, with an independent homepage, a bilingual experience, and a knowledge base.', source: 'View source code',
     lifeTitle: 'Life & photography', lifeText: 'Beyond studying, there are roads to ride, landscapes to photograph, and books to read.',

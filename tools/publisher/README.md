@@ -1,4 +1,4 @@
-# Xu. 内容发布台
+# XUCHENXU2004 内容发布台
 
 用于从 Obsidian 或其他 Markdown 编辑器，有选择地把内容写入个人站点项目。Node.js 24 + pnpm，无须新的服务、账号或数据库。
 

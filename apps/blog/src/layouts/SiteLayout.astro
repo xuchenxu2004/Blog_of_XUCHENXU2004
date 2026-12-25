@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css';
 interface Props { title: string; description?: string }
-const { title, description = 'Xu. 的个人数字空间' } = Astro.props;
+const { title, description = 'XUCHENXU2004 的个人数字空间' } = Astro.props;
 const currentSite = 'blog';
 const nav = [
   {label:'主页',href:import.meta.env.PUBLIC_HOME_URL, key:'home'},
@@ -18,7 +18,7 @@ const displayTitle = '博客';
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <meta name="description" content={description}/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-  <title>{title} · Xu.</title>
+  <title>{title} · XUCHENXU2004</title>
   <script is:inline>
     try {
       const saved = localStorage.getItem('xu-content-theme');
@@ -30,7 +30,7 @@ const displayTitle = '博客';
   <a href="#main" class="skip">跳到正文</a>
   <header class="header">
     <div class="header-inner">
-      <a class="brand" href="/" aria-label={displayTitle}>Xu<span>.</span><small>{displayTitle}</small></a>
+      <a class="brand" href="/" aria-label={displayTitle}>XUCHENXU2004<small>{displayTitle}</small></a>
       <nav aria-label="站点导航">
         {nav.map(item=><a href={item.href} aria-current={item.key === currentSite ? 'page' : undefined}>{item.label}</a>)}
       </nav>
@@ -38,7 +38,7 @@ const displayTitle = '博客';
     </div>
   </header>
   <main id="main" class="wrap"><slot/></main>
-  <footer class="wrap footer"><span>© {new Date().getFullYear()} Xu.</span><a href="https://github.com/xuchenxu2004">GitHub ↗</a></footer>
+  <footer class="wrap footer"><span>© {new Date().getFullYear()} XUCHENXU2004</span><a href="https://github.com/xuchenxu2004">GitHub ↗</a></footer>
   <script>
     document.querySelector('#theme')?.addEventListener('click', () => {
       const root = document.documentElement;

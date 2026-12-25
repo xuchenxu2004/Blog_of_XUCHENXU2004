@@ -20,7 +20,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   markdown: { processor: unified({ remarkPlugins: [remarkKnowledgeLinks] }) },
   integrations: [starlight({
-    title: 'Xu. 知识库',
+    title: 'XUCHENXU2004 知识库',
     description: '系统整理学习笔记、实践经验与跨主题知识。',
     defaultLocale: 'root',
     locales: { root: { label: '简体中文', lang: 'zh-CN' } },

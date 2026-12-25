@@ -117,4 +117,4 @@ http.createServer(async (req, res) => {
   } catch (error) {
     return reply(res, 400, { error: error instanceof Error ? error.message : '操作失败。' });
   }
-}).listen(PORT, '127.0.0.1', () => console.log('Xu. 本地内容发布台：' + ORIGIN + '/\n仅本机可访问，不会自动推送 GitHub。'));
+}).listen(PORT, '127.0.0.1', () => console.log('XUCHENXU2004 本地内容发布台：' + ORIGIN + '/\n仅本机可访问，不会自动推送 GitHub。'));

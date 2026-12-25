@@ -1,4 +1,4 @@
-# Xu. 信息库
+# XUCHENXU2004 信息库
 
 采用私人收集、公开精选的模式。公开资源使用 `src/content/resources/*.md`，包含 title、description、url、category、tags、added 与 published。仅 `published: true` 且 `publication` 缺省或为 `published` 的条目进入公开页面。发布台为新资源默认设置草稿；可在「文章管理」中重新编辑及归档。GitHub、arXiv、VitePress 是初始示例资源。
 

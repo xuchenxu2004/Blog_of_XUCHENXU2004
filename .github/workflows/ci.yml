@@ -1,0 +1,57 @@
+name: Validate personal sites
+on:
+  push:
+    branches: [site-foundation]
+  pull_request:
+    branches: [site-foundation]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PUBLIC_HOME_URL: https://xuchenxu2004.com
+  PUBLIC_BLOG_URL: https://blog.xuchenxu2004.com
+  PUBLIC_KNOWLEDGE_URL: https://lib.xuchenxu2004.com
+  PUBLIC_INFO_URL: https://info.xuchenxu2004.com
+  PUBLIC_MC_URL: https://mc.xuchenxu2004.com
+jobs:
+  sites:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [home, blog, knowledge, info]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+          cache: pnpm
+          cache-dependency-path: apps/${{ matrix.app }}/pnpm-lock.yaml
+      - run: pnpm --dir apps/${{ matrix.app }} install --frozen-lockfile
+      - run: pnpm --dir apps/${{ matrix.app }} run build
+      - run: pnpm --dir apps/${{ matrix.app }} run --if-present test
+      - if: matrix.app == 'blog'
+        run: pnpm --dir apps/blog run --if-present test:themes
+  publisher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            tools/publisher/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir tools/publisher install --frozen-lockfile
+      - run: pnpm content:test

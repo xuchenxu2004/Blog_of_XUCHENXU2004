@@ -66,6 +66,7 @@ const interests = getInterests(lang);
           <LinkCard title={t.knowledgeTitle} description={t.knowledgeText} icon="book" href={site.knowledge} action={t.enterKnowledge} status={site.knowledge ? undefined : t.knowledgeStatus} class="space-knowledge" />
           <LinkCard title={t.blogTitle} description={t.blogText} icon="pen" href={site.blog} action={t.enterBlog} status={site.blog ? undefined : t.knowledgeStatus} class="space-blog" />
           <LinkCard title={t.infoTitle} description={t.infoText} icon="archive" href={site.info} action={t.enterInfo} status={site.info ? undefined : t.knowledgeStatus} class="space-info" />
+          <LinkCard title={t.mcTitle} description={lang === 'zh-CN' ? '生存攻略、模组与服务器指南。' : 'Survival, mods, and server guides.'} icon="book" href={site.mc} action={t.mcTitle} />
           <LinkCard title="GitHub" description={t.githubText} icon="github" href={site.github} action={t.visitGithub} class="space-github" />
         </div>
       </section>

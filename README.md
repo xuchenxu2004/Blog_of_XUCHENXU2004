@@ -12,10 +12,12 @@
 
 ## 分支管理
 
-- `site-foundation`：四个 Astro 应用及内容发布台。
+- `site-foundation`：GitHub 默认分支，也是四个 Astro 应用及内容发布台的核心开发分支。
 - `minecraft-blog`：独立 VitePress 专题站；攻略放在 `docs/mc/`，旧文章从 `/archive/` 访问。
-- `main`：原站历史快照与 GitHub 默认分支。
+- `main`：原站历史快照，仅作归档，不再作为默认分支或 Cloudflare 生产分支。
 - `archive/homepage-20261222`：旧主页历史归档，不承担生产部署。
+
+日常内容修改在对应生产分支进行，较大的功能更新建议使用短期功能分支，完成构建与预览验证后合并到对应生产分支。默认分支变更不改变 Cloudflare Pages 各项目的生产分支。
 
 ## 本地开发
 

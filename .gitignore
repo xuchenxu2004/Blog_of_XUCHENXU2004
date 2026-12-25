@@ -25,3 +25,9 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Local dependency cache
+.pnpm-store/
+
+# Local blog theme preference
+/apps/blog/.theme.local.json
