@@ -6,3 +6,13 @@ dist/
 *.log
 
 /docs/.vitepress/cache/
+
+# Local dependency cache
+.pnpm-store/
+
+# Local secrets and unpublished material
+.env
+.env.*
+!.env.example
+/private-inbox/
+/content-staging/

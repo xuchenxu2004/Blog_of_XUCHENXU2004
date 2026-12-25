@@ -1,0 +1,36 @@
+name: Validate Minecraft site
+on:
+  push:
+    branches: [minecraft-blog]
+  pull_request:
+    branches: [minecraft-blog]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  minecraft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm docs:build
+      - name: Validate collection pages
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          pages = ['archive', 'mc/survival', 'mc/mods', 'mc/industry', 'mc/pack', 'mc/server']
+          for page in pages:
+              html = Path('docs/.vitepress/dist', page, 'index.html').read_text()
+              assert len(re.findall(r'<h1\b', html, re.I)) == 1, page
+          PY
