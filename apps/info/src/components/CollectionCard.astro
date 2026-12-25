@@ -1,0 +1,10 @@
+---
+import type { getCollections } from '../lib/resources';
+interface Props { collection: ReturnType<typeof getCollections>[number] }
+const { collection: c } = Astro.props;
+---
+<a href={`/collections/${c.id}/`} class="collection-card">
+  <span class="collection-icon" aria-hidden="true">{c.symbol}</span>
+  <div><h3>{c.title}</h3><p>{c.description}</p><span class="collection-count">{c.resources.length} 条资源</span></div>
+  <span class="collection-arrow" aria-hidden="true">→</span>
+</a>

@@ -1,0 +1,86 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import { getPublicResources, getCategories, getTags, categorySymbols as symbols } from '../../lib/resources';
+const resources = await getPublicResources();
+const categories = getCategories(resources);
+const tags = getTags(resources);
+const countByCategory = new Map(categories.map(category => [category, resources.filter(r => r.data.category === category).length]));
+---
+<SiteLayout title="资源目录" section="resources" description="经过筛选的互联网资源与来源链接。">
+  <div class="directory-shell">
+    <aside class="sidebar" id="category-sidebar" aria-label="资源类别">
+      <div class="sidebar-heading">资源分类</div>
+      <div class="category-list" role="group" aria-label="资源分类">
+        <button class="category-button active" type="button" data-category-filter="" aria-pressed="true"><span class="category-icon" aria-hidden="true">▦</span><span>全部资源</span><span class="category-count">{resources.length}</span></button>
+        {categories.map(category => <button class="category-button" type="button" data-category-filter={category} aria-pressed="false"><span class="category-icon" aria-hidden="true">{symbols[category] || '·'}</span><span>{category}</span><span class="category-count">{countByCategory.get(category)}</span></button>)}
+      </div>
+    </aside>
+    <section class="directory-main" aria-label="资源目录">
+      <header class="intro"><h1>资源目录</h1><p>浏览全部收录资源，按分类、标签或关键词快速定位。</p></header>
+      <div class="search-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+        <input type="search" id="query" aria-label="搜索资源" placeholder={`搜索 ${resources.length} 条资源（名称、来源、标签）`} autocomplete="off"/>
+        <kbd id="search-shortcut">⌘ K</kbd>
+      </div>
+      <div class="mobile-category"><label for="category">资源分类</label><select id="category"><option value="">全部资源</option>{categories.map(category=><option value={category}>{category}</option>)}</select></div>
+      <div class="tag-filters" role="group" aria-label="标签筛选">
+        <span class="filter-label">标签</span>
+        <button class="tag-filter active" type="button" aria-pressed="true" data-tag-filter="">全部</button>
+        {tags.map(tag=><button class="tag-filter" type="button" aria-pressed="false" data-tag-filter={tag}>{tag}</button>)}
+      </div>
+      <div class="section-bar"><div><h2 id="section-title">全部资源</h2><p class="count" id="count" aria-live="polite">{resources.length} 条精选资源</p></div><div class="result-actions"><button type="button" id="reset-filters" hidden>清除筛选</button><div class="view-switch" role="group" aria-label="显示方式"><button type="button" data-view="grid" aria-label="卡片视图" title="卡片视图" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button><button type="button" data-view="list" aria-label="列表视图" title="列表视图" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></svg></button></div></div></div>
+      <div class="resource-grid" id="resources" data-view="list">{resources.map(entry=><ResourceCard entry={entry}/>)}</div>
+      <div class="empty" id="empty" hidden={resources.length>0}><h3>没有符合条件的资源</h3><p>试试其他关键词，或选择不同的分类和标签。</p><button type="button" id="empty-reset">清除筛选</button></div>
+    </section>
+  </div>
+</SiteLayout>
+<script>
+  const query = document.querySelector<HTMLInputElement>('#query')!;
+  const category = document.querySelector<HTMLSelectElement>('#category')!;
+  const categoryButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-category-filter]')];
+  const tagButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-tag-filter]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.resource-card')];
+  const grid = document.querySelector<HTMLElement>('#resources')!;
+  const params = new URLSearchParams(location.search);
+  let selectedTag = tagButtons.find(button=>button.dataset.tagFilter === params.get('tag'))?.dataset.tagFilter || '';
+  category.value = [...category.options].some(option=>option.value===params.get('category')) ? params.get('category')! : '';
+  query.value = params.get('q') || '';
+  function filter(updateURL = true) {
+    const text = query.value.trim().toLowerCase(), type = category.value;
+    let count = 0;
+    for(const card of cards) {
+      const searchable = card.dataset.search || '';
+      const tags: string[] = JSON.parse(card.dataset.tags || '[]');
+      card.hidden = !(text.split(/\s+/).every(term=>searchable.includes(term)) && (!type || card.dataset.category===type) && (!selectedTag || tags.includes(selectedTag)));
+      if(!card.hidden) count++;
+    }
+    for(const button of categoryButtons) { const active = button.dataset.categoryFilter===type; button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active)); }
+    for(const button of tagButtons) { const active = button.dataset.tagFilter===selectedTag; button.classList.toggle('active',active); button.setAttribute('aria-pressed',String(active)); }
+    document.querySelector('#section-title')!.textContent = type || '全部资源';
+    document.querySelector('#count')!.textContent = `${count} 条精选资源`;
+    document.querySelector<HTMLElement>('#empty')!.hidden = count!==0;
+    grid.hidden = count===0;
+    document.querySelector<HTMLElement>('#reset-filters')!.hidden = !text && !type && !selectedTag;
+    if(updateURL) {
+      const url = new URL(location.href);
+      for(const [key,value] of [['q',query.value.trim()],['category',type],['tag',selectedTag]]) { if(value) url.searchParams.set(key,value); else url.searchParams.delete(key); }
+      history.replaceState(null,'',url);
+    }
+  }
+  query.addEventListener('input',()=>filter());
+  category.addEventListener('change',()=>filter());
+  for(const button of categoryButtons) button.addEventListener('click',()=>{ category.value=button.dataset.categoryFilter || ''; filter(); });
+  for(const button of tagButtons) button.addEventListener('click',()=>{ selectedTag=button.dataset.tagFilter || ''; filter(); });
+  function reset(){query.value=''; category.value=''; selectedTag=''; filter();}
+  document.querySelector('#reset-filters')?.addEventListener('click',reset);
+  document.querySelector('#empty-reset')?.addEventListener('click',reset);
+  const viewButtons = [...document.querySelectorAll<HTMLButtonElement>('.view-switch button')];
+  const viewStorageKey = 'xu-info-directory-view';
+  function setView(view:string) { grid.dataset.view=view; for(const button of viewButtons) button.setAttribute('aria-pressed',String(button.dataset.view===view)); }
+  for(const button of viewButtons) button.addEventListener('click',()=>{ setView(button.dataset.view || 'grid'); try { localStorage.setItem(viewStorageKey,grid.dataset.view!); } catch {} });
+  try { const stored=localStorage.getItem(viewStorageKey); setView(stored==='grid'||stored==='list'?stored:'list'); } catch { setView('list'); }
+  if(!/Mac|iPhone|iPad/.test(navigator.userAgent)) document.querySelector('#search-shortcut')!.textContent='Ctrl K';
+  document.addEventListener('keydown', e=>{ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();query.focus();} else if(e.key==='Escape'&&document.activeElement===query){query.blur();} });
+  filter(false);
+</script>

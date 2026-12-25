@@ -1,18 +1,21 @@
 ---
 import '../styles/site.css';
-interface Props { title: string; description?: string }
-const { title, description = 'XUCHENXU2004 的个人数字空间' } = Astro.props;
-const currentSite = 'info';
+import '../themes/minted.css';
+import '../themes/directory.css';
+import { defaultInfoTheme } from '../themes/config';
+import '../styles/pages.css';
+interface Props { title: string; description?: string; section?: "home" | "resources" | "collections" | "archive" }
+const { title, description = 'XUCHENXU2004 的个人数字空间', section='home' } = Astro.props;
+const sections = [{ label:'首页', href:'/', key:'home' }, { label:'资源目录', href:'/resources/', key:'resources' }, { label:'专题合集', href:'/collections/', key:'collections' }, { label:'收录归档', href:'/archive/', key:'archive' }];
 const nav = [
-  {label:'主页',href:import.meta.env.PUBLIC_HOME_URL, key:'home'},
-  {label:'博客',href:import.meta.env.PUBLIC_BLOG_URL, key:'blog'},
-  {label:'知识库',href:import.meta.env.PUBLIC_KNOWLEDGE_URL, key:'knowledge'},
-  {label:'信息库',href:'/', key:'info'},
-].filter(item=>item.href);
-const displayTitle = '信息库';
+  { label:'主页', href:import.meta.env.PUBLIC_HOME_URL || 'https://xuchenxu2004.com', key:'home' },
+  { label:'博客', href:import.meta.env.PUBLIC_BLOG_URL || 'https://blog.xuchenxu2004.com', key:'blog' },
+  { label:'知识库', href:import.meta.env.PUBLIC_KNOWLEDGE_URL || 'https://lib.xuchenxu2004.com', key:'knowledge' },
+  { label:'信息库', href:'/', key:'info' },
+];
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-info-theme={defaultInfoTheme}>
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
@@ -30,23 +33,33 @@ const displayTitle = '信息库';
   <a href="#main" class="skip">跳到正文</a>
   <header class="header">
     <div class="header-inner">
-      <a class="brand" href="/" aria-label={displayTitle}>XUCHENXU2004<small>{displayTitle}</small></a>
-      <nav aria-label="站点导航">
-        {nav.map(item=><a href={item.href} aria-current={item.key === currentSite ? 'page' : undefined}>{item.label}</a>)}
+      <a class="brand" href="/" aria-label="XUCHENXU2004 信息库"><span class="brand-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6"/></svg></span><span>XUCHENXU2004<small>信息库</small></span></a>
+      <nav class="site-nav" aria-label="站点导航">
+        {nav.map(item=><a href={item.href} aria-current={item.key === 'info' ? 'page' : undefined}>{item.label}</a>)}
       </nav>
-      <button id="theme" type="button" aria-label="切换深浅色模式" title="切换深浅色模式"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg></button>
+      <button id="theme" type="button" aria-label="切换深浅色模式" title="切换深浅色模式">
+        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
+        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20.8 14.6A9 9 0 0 1 9.4 3.2 9.2 9.2 0 1 0 20.8 14.6Z"/></svg>
+      </button>
     </div>
+    <nav class="info-nav" aria-label="信息库导航"><div class="info-nav-inner">{sections.map(item=><a href={item.href} aria-current={item.key===section ? "page" : undefined}>{item.label}</a>)}</div></nav>
   </header>
   <main id="main" class="wrap"><slot/></main>
   <footer class="wrap footer"><span>© {new Date().getFullYear()} XUCHENXU2004</span><a href="https://github.com/xuchenxu2004">GitHub ↗</a></footer>
   <script>
-    document.querySelector('#theme')?.addEventListener('click', () => {
-      const root = document.documentElement;
-      const current = root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const button = document.querySelector<HTMLButtonElement>('#theme');
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    function updateThemeLabel() { const current=root.dataset.theme || (media.matches?'dark':'light'); button?.setAttribute('aria-label',current==='dark'?'切换到浅色模式':'切换到深色模式'); }
+    button?.addEventListener('click', () => {
+      const current = root.dataset.theme || (media.matches ? 'dark' : 'light');
       const next = current === 'dark' ? 'light' : 'dark';
       root.dataset.theme = next;
       try { localStorage.setItem('xu-content-theme', next); } catch {}
+      updateThemeLabel();
     });
+    media.addEventListener('change',updateThemeLabel);
+    updateThemeLabel();
   </script>
 </body>
 </html>

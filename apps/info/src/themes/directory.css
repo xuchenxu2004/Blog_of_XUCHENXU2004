@@ -1,0 +1,6 @@
+/* Directory's compact browsing layout, sharing the Minted palette. */
+.directory-main .resource-grid[data-view=list]{gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.directory-main .resource-grid[data-view=list] .resource-card{border:none;border-radius:0;border-bottom:1px solid var(--line);background:var(--panel)}
+.directory-main .resource-grid[data-view=list] .resource-card:not([hidden]):last-child{border-bottom:0}
+.directory-main .resource-grid[data-view=list] .resource-card:hover{transform:none;box-shadow:none;background:var(--hover)}
+@media(min-width:741px){.directory-main .resource-grid[data-view=list] .resource-card{min-height:76px}}

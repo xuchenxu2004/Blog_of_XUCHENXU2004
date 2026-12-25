@@ -1,0 +1,20 @@
+---
+// Adapted from Minted Directory's SmallHorizontalCard.astro (MIT, Mark Bruderer).
+import { resourceHref, type Resource } from '../lib/resources';
+interface Props { entry: Resource }
+const { entry } = Astro.props;
+const r = entry.data;
+const domain = new URL(r.url).hostname.replace(/^www\./, '');
+const initials = Array.from(r.title.trim()).slice(0, 1).join('').toUpperCase();
+const hue = [...domain].reduce((n, s) => n + s.charCodeAt(0), 0) % 360;
+---
+<article class="resource-card" data-search={[r.title,r.description,domain,r.category,...r.tags].join(' ').toLowerCase()} data-category={r.category} data-tags={JSON.stringify(r.tags)}>
+  <span class="resource-mark" style={`--mark-hue:${hue}`} aria-hidden="true">{initials}</span>
+  <div class="resource-content">
+    <div class="resource-title"><h2><a class="resource-detail-link" href={resourceHref(entry)}>{r.title}</a></h2></div>
+    <p class="description">{r.description}</p>
+    <div class="resource-meta"><a href={r.url} target="_blank" rel="noopener noreferrer" class="domain source-link" aria-label={`访问 ${r.title} 原站`}>{domain} ↗</a><span class="category-label">{r.category}</span></div>
+    <div class="tags">{r.tags.map(tag=><span class="tag">{tag}</span>)}</div>
+    <time datetime={r.added.toISOString().slice(0,10)} class="added">收录于 {r.added.toISOString().slice(0,10)}</time>
+  </div>
+</article>

@@ -1,0 +1,12 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import CollectionCard from '../../components/CollectionCard.astro';
+import { getPublicResources, getCollections } from '../../lib/resources';
+const collections = getCollections(await getPublicResources());
+---
+<SiteLayout title="专题合集" section="collections">
+  <div class="content-page">
+    <header class="page-intro"><h1>专题合集</h1><p>按照使用场景汇集来自不同分类的相关资源。</p></header>
+    <div class="collection-grid">{collections.map(collection=><CollectionCard collection={collection}/>)}</div>
+  </div>
+</SiteLayout>

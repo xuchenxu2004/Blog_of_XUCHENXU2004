@@ -1,0 +1,14 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getPublicResources, resourceHref, categoryHref } from '../lib/resources';
+const resources = await getPublicResources();
+const groups = new Map<string,typeof resources>();
+for(const entry of resources){const month=entry.data.added.toISOString().slice(0,7);groups.set(month,[...(groups.get(month)||[]),entry]);}
+---
+<SiteLayout title="收录归档" section="archive">
+  <div class="content-page archive-page">
+    <header class="page-intro"><h1>收录归档</h1><p>按资源收录日期回顾信息库的积累。</p><p class="count">共 {resources.length} 条公开资源</p></header>
+    {resources.length===0 && <div class="empty">暂无收录资源。</div>}
+    {[...groups].map(([month,entries])=><section class="archive-group"><div class="archive-month"><h2>{month.slice(0,4)} 年 {Number(month.slice(5))} 月</h2><span>{entries.length} 条</span></div><div class="archive-list">{entries.map(entry=><article class="archive-row"><time datetime={entry.data.added.toISOString().slice(0,10)}>{entry.data.added.toISOString().slice(5,10)}</time><a class="archive-title" href={resourceHref(entry)}>{entry.data.title}</a><p>{entry.data.description}</p><a class="tag archive-category" href={categoryHref(entry.data.category)}>{entry.data.category}</a></article>)}</div></section>)}
+  </div>
+</SiteLayout>

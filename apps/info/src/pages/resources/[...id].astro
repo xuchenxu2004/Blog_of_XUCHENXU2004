@@ -1,0 +1,30 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import { getPublicResources, relatedResources, categoryHref, tagHref } from '../../lib/resources';
+export async function getStaticPaths(){
+  const resources = await getPublicResources();
+  return resources.map(entry=>({params:{id:entry.id},props:{entry,related:relatedResources(entry,resources)}}));
+}
+const { entry, related } = Astro.props;
+const r = entry.data;
+const domain = new URL(r.url).hostname.replace(/^www\./,'');
+const hue = [...domain].reduce((n,s)=>n+s.charCodeAt(0),0)%360;
+---
+<SiteLayout title={r.title} section="resources" description={r.description}>
+  <div class="content-page detail-page">
+    <div class="breadcrumb"><a href="/">信息库</a><span>/</span><a href="/resources/">资源目录</a><span>/</span><span>{r.title}</span></div>
+    <article class="detail-card">
+      <header class="detail-header">
+        <span class="resource-mark detail-mark" style={`--mark-hue:${hue}`} aria-hidden="true">{Array.from(r.title.trim()).slice(0,1).join('').toUpperCase()}</span>
+        <div class="detail-heading"><h1>{r.title}</h1><div class="detail-meta"><a class="text-link" href={categoryHref(r.category)}>{r.category}</a><span>·</span><time datetime={r.added.toISOString().slice(0,10)}>收录于 {r.added.toISOString().slice(0,10)}</time></div></div>
+        <a class="primary-link" href={r.url} target="_blank" rel="noopener noreferrer">访问原站 ↗</a>
+      </header>
+      <section class="detail-summary"><h2>资源简介</h2><p>{r.description}</p></section>
+      <section class="detail-source"><h2>来源</h2><a href={r.url} target="_blank" rel="noopener noreferrer">{r.url} ↗</a></section>
+      {r.tags.length>0 && <section class="detail-tags"><h2>标签</h2><div class="tags">{r.tags.map(tag=><a class="tag" href={tagHref(tag)}>{tag}</a>)}</div></section>}
+    </article>
+    {related.length>0 && <section class="home-section"><div class="home-section-heading"><h2>相关资源</h2></div><div class="home-resource-grid">{related.map(entry=><ResourceCard entry={entry}/>)}</div></section>}
+    <a class="text-link back-link" href="/resources/">← 返回资源目录</a>
+  </div>
+</SiteLayout>

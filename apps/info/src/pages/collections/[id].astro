@@ -1,0 +1,16 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import { getPublicResources, getCollections } from '../../lib/resources';
+export async function getStaticPaths() {
+  return getCollections(await getPublicResources()).map(collection=>({params:{id:collection.id},props:{collection}}));
+}
+const { collection } = Astro.props;
+---
+<SiteLayout title={collection.title} section="collections" description={collection.description}>
+  <div class="content-page">
+    <div class="breadcrumb"><a href="/">信息库</a><span>/</span><a href="/collections/">专题合集</a><span>/</span><span>{collection.title}</span></div>
+    <header class="page-intro"><h1>{collection.title}</h1><p>{collection.description}</p><p class="count">{collection.resources.length} 条公开资源</p></header>
+    {collection.resources.length?<div class="home-resource-grid">{collection.resources.map(entry=><ResourceCard entry={entry}/>)}</div>:<div class="empty"><h3>暂无收录资源</h3><p>新增符合专题分类或标签的公开资源后，将自动显示在这里。</p><a class="text-link" href="/resources/">浏览所有资源 →</a></div>}
+  </div>
+</SiteLayout>
