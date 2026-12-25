@@ -101,3 +101,31 @@ Obsidian 日常写作与信息管理参见 [工作流手册](OBSIDIAN-WORKFLOW.m
 公开博客与知识库图片由本地发布台生成 WebP 副本，放在各自的 `public/media/` 目录；原件与未公开附件仍由私人存储管理。维护方式参见 [图片与附件工作流](MEDIA-WORKFLOW.md)。
 
 统一文章状态通过 `publication` 管理，保持兼容的博客 `draft`、信息库 `published` 字段；知识库实际排除草稿/归档路由。发布台支持重新编辑、历史快照及审核恢复，参见 [文章生命周期与版本管理](ARTICLE-LIFECYCLE.md)。
+
+## 2026-12-25：MC 专题站及 GitHub 分支更新
+
+本节更新并替代前文有关旧 VitePress 站点和 `main` 生产部署的描述。原 `mypersonalblog` Pages 项目现作为 Minecraft 专题站，正式域名 `https://mc.xuchenxu2004.com` 已验证活动且 HTTPS 首页、攻略及旧站归档可访问。生产分支为 `minecraft-blog`，首次生产提交 `29e9f16`。四个 Astro 站点仍使用 `site-foundation`。
+
+| 项目 | 配置 |
+| --- | --- |
+| Pages 地址 | `mypersonalblog-3kn.pages.dev` |
+| DNS | `mc` CNAME → `mypersonalblog-3kn.pages.dev`，TTL 自动 |
+| 构建 | 仓库根目录执行 `pnpm run docs:build` |
+| 输出 | `docs/.vitepress/dist` |
+| MC 工作区 | `~/MyMinecraftBlog`（Git worktree） |
+| 攻略与归档 | `docs/mc/`；旧文章 `/archive/`，保留原始链接及附件 |
+
+| GitHub 分支 | 用途 |
+| --- | --- |
+| `site-foundation` | 个人站点四个 Astro 应用生产分支与本地工作台 |
+| `minecraft-blog` | MC 专题站生产分支 |
+| `main` | 旧站历史快照、GitHub 默认分支 |
+| `archive/homepage-20261222` | 原 `homepage` 分支重命名归档，保留独立提交 |
+
+知识库迁移分支 `knowledge-starlight-20261222` 的提交 `a378fb4` 已包含于 `site-foundation`，远程冗余分支已清理。原 `main` 未修改。MC 当前构建使用 Node 20、pnpm 8，虽已构建成功，但日志提示旧 Node 版本和锁文件兼容风险，后续升级需先做预览验证。
+
+### 2026-12-25 构建维护补充
+
+MC 的 Cloudflare 预览与生产环境配置均已升级为 `NODE_VERSION=24.13.0`、`PNPM_VERSION=10.11.0`。pnpm 锁文件 `lockfileVersion: 9.0` 已通过冻结安装检查；原主分支的独立预览构建在新工具链下成功。正式分支下一次部署使用新配置，部署成功后再核对正式站点。
+
+MC 栏目页统一将 Markdown 标题放在组件脚本之前，避免主题自动重复生成标题。本地构建已检查归档及五个栏目各只有一个 H1。
