@@ -1,4 +1,6 @@
 ---
-import Homepage from '../components/Homepage.astro';
+const Homepage = import.meta.env.PUBLIC_HOME_THEME === 'legacy'
+  ? (await import('../components/Homepage.astro')).default
+  : (await import('../themes/pure/Home.astro')).default;
 ---
 <Homepage lang="zh-CN" />

@@ -25,7 +25,7 @@ const interests = getInterests(lang);
       <SnowEffect client:load lang={lang}/>
       <div class="hero-inner">
         <GreetingAvatar client:load lang={lang}/>
-        <h1 id="hero-title">{t.greetingPrefix}<span class="hero-name">{site.name}.</span></h1>
+        <h1 id="hero-title">{t.greetingPrefix}<span class="hero-name">{site.name}</span></h1>
         <p class="hero-tagline">{t.tagline}</p>
         <p class="hero-intro">{t.heroIntro}</p>
         <div class="hero-actions">
@@ -73,7 +73,7 @@ const interests = getInterests(lang);
       <section id="projects" class="section wrap">
         <div class="section-heading"><h2>{t.projectsTitle}</h2></div>
         <article class="glass-card project-card">
-          <div class="project-thumbnail" aria-hidden="true"><span>{site.name}<span class="avatar-dot">.</span></span></div>
+          <div class="project-thumbnail" aria-hidden="true"><span>{site.name}</span></div>
           <div class="project-content"><h3>{t.projectTitle}</h3><p>{t.projectText}</p><div class="stack"><TechnologyBadge name="Astro" color="astro"/><TechnologyBadge name="Vue" color="vue"/><TechnologyBadge name="TypeScript" color="typescript"/></div></div>
           <a class="text-link" href={site.source}>{t.source}<Icon name="arrow" size={18}/></a>
         </article>

@@ -1,12 +1,12 @@
 export type Locale = 'zh-CN' | 'en';
-export type Page = 'home' | 'about';
+export type Page = 'home' | 'about' | 'search';
 export function pagePath(lang: Locale, page: Page = 'home') {
-  return (lang === 'en' ? '/en/' : '/') + (page === 'about' ? 'about/' : '');
+  return (lang === 'en' ? '/en/' : '/') + (page === 'home' ? '' : page + '/');
 }
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export const site = {
-  name: 'Xu',
+  name: 'XUCHENXU2004',
   github: 'https://github.com/xuchenxu2004',
   source: 'https://github.com/xuchenxu2004/MyPersonalBlog',
   knowledge: import.meta.env.PUBLIC_KNOWLEDGE_URL ||
@@ -38,7 +38,7 @@ export const copy = {
   'zh-CN': {
     title: `${site.name} · 个人主页`, description: `${site.name} 的个人主页。记录学习、探索技术、分享生活。`,
     nav: { about: '关于我', blog: '博客', space: '知识库', info: '信息库', projects: '个人项目', life: '生活与摄影' }, menu: '导航菜单',
-    greeting: `你好，我是 ${site.name}.`, greetingPrefix: '你好，我是 ', tagline: '对世界保持一点好奇。', heroIntro: '记录学习，探索技术，也热爱骑行与摄影。', helloAction: '点击头像，打个招呼', helloMessage: '嗨，很高兴见到你！', knowledge: '探索我的知识库', about: '认识我',
+    greeting: `你好，我是 ${site.name}`, greetingPrefix: '你好，我是 ', tagline: '对世界保持一点好奇。', heroIntro: '记录学习，探索技术，也热爱骑行与摄影。', helloAction: '点击头像，打个招呼', helloMessage: '嗨，很高兴见到你！', knowledge: '探索我的知识库', about: '认识我',
     scroll: '向下探索', theme: '外观', system: '跟随系统', light: '浅色', dark: '深色',
     prev: '上一张壁纸', next: '下一张壁纸', wallpaper: '壁纸', snow: '动效', snowOn: '开启雪花和鼠标动效', snowOff: '关闭雪花和鼠标动效', snowReduced: '系统已减少动态效果',
     aboutTitle: '关于我', moreAbout: '更多关于我', backHome: '返回主页', aboutSite: '关于这个网站', aboutSiteText: '我希望这里不仅是个人主页，也是一个能长期积累知识、记录实践和分享生活的空间。', interestsTitle: '我的兴趣', aboutIntro: '我喜欢把学到的知识整理成自己的体系，也喜欢记录日常生活中的新发现。', aboutHighlight: '自己的体系',
@@ -59,7 +59,7 @@ export const copy = {
   en: {
     title: `${site.name} · Personal Home`, description: `${site.name}’s personal home. Learning, exploring technology, and sharing life.`,
     nav: { about: 'About me', blog: 'Blog', space: 'Knowledge base', info: 'Info hub', projects: 'Projects', life: 'Life & photography' }, menu: 'Navigation menu',
-    greeting: `Hey, I’m ${site.name}.`, greetingPrefix: 'Hey, I’m ', tagline: 'A little curious about everything.', heroIntro: 'I love learning, exploring tech, cycling, and photography.', helloAction: 'Click the avatar to say hello', helloMessage: 'Hey, nice to meet you!', knowledge: 'Explore my knowledge base', about: 'About me',
+    greeting: `Hey, I’m ${site.name}`, greetingPrefix: 'Hey, I’m ', tagline: 'A little curious about everything.', heroIntro: 'I love learning, exploring tech, cycling, and photography.', helloAction: 'Click the avatar to say hello', helloMessage: 'Hey, nice to meet you!', knowledge: 'Explore my knowledge base', about: 'About me',
     scroll: 'Explore more', theme: 'Appearance', system: 'System', light: 'Light', dark: 'Dark',
     prev: 'Previous wallpaper', next: 'Next wallpaper', wallpaper: 'Wallpaper', snow: 'Effects', snowOn: 'Turn on snow and pointer effects', snowOff: 'Turn off snow and pointer effects', snowReduced: 'Reduced motion is enabled',
     aboutTitle: 'About me', moreAbout: 'More about me', backHome: 'Back to home', aboutSite: 'About this website', aboutSiteText: 'I want this to be more than a homepage: a lasting space for collecting knowledge, documenting experiments, and sharing everyday life.', interestsTitle: 'My interests', aboutIntro: 'I enjoy organizing what I learn into a knowledge base of my own, and keeping track of small discoveries in everyday life.', aboutHighlight: 'a knowledge base of my own',

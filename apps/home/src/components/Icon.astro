@@ -1,7 +1,13 @@
 ---
-interface Props { name: 'arrow' | 'down' | 'up' | 'book' | 'code' | 'bike' | 'camera' | 'globe' | 'github' | 'spark' | 'menu' | 'left' | 'right' | 'pen' | 'archive'; size?: number }
+interface Props { name: 'arrow' | 'down' | 'up' | 'book' | 'code' | 'bike' | 'camera' | 'globe' | 'github' | 'spark' | 'menu' | 'left' | 'right' | 'pen' | 'archive' | 'search' | 'computer' | 'sun' | 'moon' | 'rss' | 'info'; size?: number }
 const { name, size = 20 } = Astro.props;
 const paths: Record<Props['name'], string> = {
+  search: 'M21 21l-5.2-5.2M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
+  computer: 'M3 4h18v13H3zM8 21h8m-4-4v4',
+  sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+  moon: 'M20.8 14.2A9 9 0 0 1 9.8 3.2 9 9 0 1 0 20.8 14.2Z',
+  rss: 'M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M5 19h.01',
+  info: 'M12 11v5M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
   arrow: 'M7 17 17 7M7 7h10v10', down: 'm6 9 6 6 6-6', up: 'm6 15 6-6 6 6', left: 'm14 6-6 6 6 6', right: 'm10 6 6 6-6 6',
   book: 'M4 19V5a2 2 0 0 1 2-2h5a1 1 0 0 1 1 1v16M20 19V5a2 2 0 0 0-2-2h-5a1 1 0 0 0-1 1v16M4 19h5a3 3 0 0 1 3 2 3 3 0 0 1 3-2h5',
   code: 'm8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18',

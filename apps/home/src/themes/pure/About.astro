@@ -1,0 +1,31 @@
+---
+import Layout from './Layout.astro';
+import Section from './Section.astro';
+import Icon from '../../components/Icon.astro';
+import GreetingAvatar from '../../components/GreetingAvatar.vue';
+import { copy, site, pagePath, getInterests, type Locale } from '../../lib/site';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = copy[lang];
+---
+<Layout {lang} page="about">
+  <main id="main" class="wrap pure-main about-main">
+    <div class="pure-content">
+      <a class="back-link" href={pagePath(lang)}><Icon name="left" size={16}/>{t.backHome}</a>
+      <header class="about-heading"><GreetingAvatar client:load {lang}/><div><h1>{t.aboutTitle}</h1><p>{t.greeting}</p></div></header>
+      <Section id="intro" title={t.learning}>
+        <p>{t.heroIntro}</p><p>{t.aboutIntro}</p><p>{t.learningText}</p>
+      </Section>
+      <Section id="website" title={t.aboutSite}>
+        <p>{t.aboutSiteText}</p><p>{t.nowText}</p>
+        <a class="section-more" href={site.knowledge || pagePath(lang) + '#space'}>{t.knowledge}<Icon name="right" size={16}/></a>
+      </Section>
+      <Section id="interests" title={t.interestsTitle}>
+        <div class="interest-grid">{getInterests(lang).map(item => <article class="interest"><Icon name={item.icon} size={21}/><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
+      </Section>
+      <Section id="contact" title={t.contactTitle}>
+        <p>{t.contactText}</p><a href={site.github} class="section-more">GitHub<Icon name="arrow" size={16}/></a>
+      </Section>
+    </div>
+  </main>
+</Layout>

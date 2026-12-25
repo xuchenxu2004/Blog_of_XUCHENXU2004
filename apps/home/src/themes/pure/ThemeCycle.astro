@@ -1,0 +1,63 @@
+---
+import Icon from '../../components/Icon.astro';
+import { copy, type Locale } from '../../lib/site';
+const { lang } = Astro.props as { lang: Locale };
+const t = copy[lang];
+---
+<button type="button" class="icon-button pure-theme-cycle" data-theme-cycle data-mode="system"
+  data-label={t.theme} data-system={t.system} data-dark={t.dark} data-light={t.light}
+  aria-label={t.theme + ' · ' + t.system} title={t.theme + ' · ' + t.system}>
+  <span data-icon-mode="system"><Icon name="computer" size={20}/></span>
+  <span data-icon-mode="dark"><Icon name="moon" size={20}/></span>
+  <span data-icon-mode="light"><Icon name="sun" size={20}/></span>
+</button>
+<script is:inline>
+  (() => {
+    const button = document.querySelector('[data-theme-cycle]');
+    if (button) {
+      const mode = document.documentElement.dataset.theme || 'system';
+      button.dataset.mode = mode;
+      button.title = button.dataset.label + ' · ' + button.dataset[mode];
+      button.setAttribute('aria-label', button.title);
+    }
+  })();
+</script>
+<script>
+  import { nextThemeMode, isThemeMode } from './theme-cycle';
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-cycle]');
+  const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const update = () => {
+    const mode = isThemeMode(root.dataset.theme) ? root.dataset.theme : 'system';
+    root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && system.matches));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('dark') ? '#0B0B10' : '#FCFCFD');
+    if (button) {
+      button.dataset.mode = mode;
+      button.title = button.dataset.label + ' · ' + button.dataset[mode];
+      button.setAttribute('aria-label', button.title);
+    }
+  };
+  update();
+  let timer: ReturnType<typeof setTimeout>;
+  button?.addEventListener('click', () => {
+    const next = nextThemeMode(root.dataset.theme);
+    root.dataset.theme = next;
+    try { localStorage.setItem('xu-home-theme', next); } catch {}
+    update();
+    const toast = document.querySelector<HTMLElement>('[data-theme-toast]');
+    if (toast) {
+      const message = root.lang === 'zh-CN' ? '已切换至' + button.dataset[next] + '主题' : 'Set theme to ' + next;
+      toast.querySelector('span')!.textContent = message;
+      toast.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { toast.hidden = true; }, 3000);
+    }
+  });
+  system.addEventListener('change', update);
+  window.addEventListener('storage', event => {
+    if (event.key === 'xu-home-theme') {
+      root.dataset.theme = isThemeMode(event.newValue) ? event.newValue : 'system';
+      update();
+    }
+  });
+</script>

@@ -129,3 +129,12 @@ Obsidian 日常写作与信息管理参见 [工作流手册](OBSIDIAN-WORKFLOW.m
 MC 的 Cloudflare 预览与生产环境配置均已升级为 `NODE_VERSION=24.13.0`、`PNPM_VERSION=10.11.0`。pnpm 锁文件 `lockfileVersion: 9.0` 已通过冻结安装检查；原主分支的独立预览构建在新工具链下成功。正式分支下一次部署使用新配置，部署成功后再核对正式站点。
 
 MC 栏目页统一将 Markdown 标题放在组件脚本之前，避免主题自动重复生成标题。本地构建已检查归档及五个栏目各只有一个 H1。
+
+### 个人主页 Astro Theme Pure（2026-12-25）
+
+个人主页默认使用 `apps/home/src/themes/pure/`，保留旧摄影风格作为 `PUBLIC_HOME_THEME=legacy` 配置选项。新的公共外壳统一使用 XUCHENXU2004 品牌，包含中英双语、吸顶导航、跟随系统/深色/浅色切换与原版 Satoshi 字体。主页和关于页仍然独立于博客、知识库、信息库，不改动已有域名和路由。
+
+- 首页最近文章、Pagefind 全文索引以及 RSS 共用博客公开文章筛选条件，在构建时从同仓库读取；草稿和归档内容不进入输出。搜索  `/search/`、`/en/search/` 的结果链接直接指向博客独立域名。
+- RSS 订阅源 `/rss.xml`，浏览器可通过 `/rss/` 查看兼容预览。字体由官方 Fontshare 接口在构建时下载并自托管，下载失败时通过官方样式表回退。
+- Cloudflare Pages 项目仍为 `xu-home`，使用 `site-foundation`、根目录 `apps/home`、`pnpm build` 与 `dist` 输出目录。博客内容更新后需重新构建主页以同步搜索和订阅。
+- 源码对照与交互验收依据见 [Pure 主题审核记录](apps/home/PURE-AUDIT.md)。独立站点内容、工作台未审改动与 MC 专题分支保持原样。

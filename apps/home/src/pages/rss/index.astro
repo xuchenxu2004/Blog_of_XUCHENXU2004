@@ -1,0 +1,70 @@
+---
+import Icon from '../../components/Icon.astro';
+import { getPublicPosts, postUrl } from '../../themes/pure/posts';
+import { site, copy } from '../../lib/site';
+const posts = await getPublicPosts();
+const feedUrl = new URL('/rss.xml', Astro.site ?? Astro.url).href;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{site.name} · RSS</title>
+  <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml"/>
+  <link rel="icon" href="/favicon.svg"/>
+</head>
+<body>
+  <main>
+    <aside>
+      <p class="notice"><strong>这是 RSS 订阅源。</strong> 将下方的订阅地址复制到 RSS 阅读器中，即可订阅新文章。</p>
+      <p>了解如何订阅，请访问 <a href="https://aboutfeeds.com">About Feeds</a>。</p>
+      <div class="subscription">
+        <input aria-label="RSS 订阅地址" value={feedUrl} readonly/>
+        <button type="button" data-copy>复制地址</button>
+        <a href="/rss.xml">原始 XML</a>
+      </div>
+      <span role="status" data-copy-status></span>
+    </aside>
+    <header>
+      <h1><span class="rss-icon"><Icon name="rss" size={29}/></span> RSS 订阅预览</h1>
+      <h2>{site.name}</h2>
+      <p>{copy['zh-CN'].description}</p>
+      <a href="/">访问网站 →</a>
+    </header>
+    <section>
+      <h2>近期文章</h2>
+      {posts.map(post => <article><h3><a href={postUrl(post.id)}>{post.data.title}</a></h3><small>发布于 <time datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0,10)}</time></small></article>)}
+    </section>
+  </main>
+  <script>
+    const copyButton = document.querySelector<HTMLButtonElement>('[data-copy]');
+    const input = document.querySelector<HTMLInputElement>('.subscription input');
+    const status = document.querySelector<HTMLElement>('[data-copy-status]');
+    copyButton?.addEventListener('click', async () => {
+      if (!input || !status) return;
+      try { await navigator.clipboard.writeText(input.value); status.textContent = '已复制订阅地址。'; }
+      catch { input.select(); status.textContent = '请选择并复制订阅地址。'; }
+    });
+  </script>
+</body>
+</html>
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(body) { margin: 0; background: white; color: #24292e; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", Helvetica, Arial, sans-serif; }
+  main { max-width: 768px; margin: 32px auto; padding: 0 16px 40px; }
+  a { color: #0366d6; text-decoration: none; } a:hover { text-decoration: underline; }
+  aside { color: #586069; }
+  .notice { background: #fff5b1; color: #24292e; padding: 6px; margin: 0 0 6px; }
+  aside p { margin: 0 0 12px; }
+  .subscription { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  input, button { font: inherit; border: 1px solid #dfe2e5; border-radius: 5px; padding: 6px 10px; }
+  input { min-width: 0; flex: 1; } button { cursor: pointer; background: #f6f8fa; color: #24292e; }
+  header { padding: 40px 0 32px; }
+  h1 { display: flex; align-items: center; gap: 8px; font-size: 32px; margin: 0 0 22px; }
+  .rss-icon { display: grid; place-items: center; color: white; background: linear-gradient(135deg,#f49c52,#d95b29); width: 39px; height: 39px; border-radius: 8px; }
+  h2 { font-size: 24px; margin: 0 0 16px; padding-bottom: 6px; border-bottom: 1px solid #eaecef; }
+  h3 { font-size: 20px; margin: 0; font-weight: 600; }
+  article { padding: 0 0 32px; }
+  small { color: #586069; }
+</style>

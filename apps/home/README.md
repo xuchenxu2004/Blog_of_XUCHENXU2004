@@ -27,3 +27,29 @@ Astro 静态页面 + Vue 交互组件。与原有 VitePress 知识库独立安�
 
 - `PointerEffects.vue`：参考旧 VitePress 主页的 `MouseFollower.vue` 和 `MouseClick.vue`，使用单一 Canvas 实现鼠标周围的彩色跟随拖尾与全页点击爆发，触屏轻触也能触发，滑动则不触发。`GreetingAvatar.vue` 仅负责问候，避免点击头像时重复产生粒子。
 - `SnowEffect.vue`：首屏默认下雪，左下角动效按钮可同时开关雪花和鼠标动效，本地记忆偏好；离开首屏或浏览器切到后台会暂停，移动端降低数量。系统开启减少动态效果时两种效果都停用。使用 Vue + CSS 和原生 Canvas 实现，无新依赖。
+
+## 个人主页主题
+
+默认使用 `src/themes/pure/`（参考 [Astro Theme Pure](https://github.com/cworld1/astro-theme-pure)，Apache-2.0）。这是适配 Xu 四站架构的轻量版本，不安装上游整套博客模板。现有摄影风格的组件和样式保留在原路径，设置 `PUBLIC_HOME_THEME=legacy` 即可在构建/开发时切回。
+
+- 新版沿用个人介绍、中英双语、独立关于页、三站入口和 GitHub 链接。
+- 近期文章由 `src/content.config.ts` 在构建时从同仓库 `../blog/src/content/posts` 读取，沿用博客的公开筛选条件，不产生本地文章路由。文章更新后重新构建主页即可刷新列表。
+- 现有头像尚未指定，继续使用 Xu 字标；不添加虚构履历、照片或技能。
+- 新版不展示全屏壁纸、雪花、鼠标粒子；旧版仍然保留。
+- 上游项目许可证位于 `public/licenses/astro-theme-pure.txt`。
+
+Pure 主页的栏目采用上游 Section 的左右布局、顶部渐变和对应的项目封面样式。 `public/pure-covers/` 内的 AVIF 封面来自 [Astro Theme Pure 模板](https://github.com/cworld1/astro-theme-pure/tree/main/src/assets/projects)，仅作为站点入口装饰，不代表站主摄影作品。
+
+### Pure 导航交互验收
+
+- 对照上游 `Header.astro`，滚动超过 20px 后收窄为圆角悬浮栏（约 300ms 过渡），回到顶部恢复透明宽版。按站主需求，深度滚动仍保持可见，而非上游超过 350px 下滑隐藏。
+- 滚动锚点留出导航空间，外观菜单与移动菜单保持可用，并遵循系统减少动态效果偏好。
+- 修改后执行 `pnpm --dir apps/home test`、`pnpm --dir apps/home check`、`pnpm --dir apps/home build`，再在浏览器检查顶部、下滑、深度滚动、回到顶部、深浅色及窄屏菜单。
+
+### Pure 字体、搜索及 RSS
+
+- 原版 Satoshi 字体，本地可使用 Fontshare 的合法 WOFF2 正体 400/500（`public/fonts/satoshi-regular.woff2`、`public/fonts/satoshi-medium.woff2`）；字体文件不随公共源码库分发，没有本地文件时，构建脚本从 Fontshare 官方接口下载原始 Webfont，自托管在构建产物中；下载失败时使用官方 CSS 作为回退。中文使用本机中文字体。
+- 导航栏图标按系统 → 深色 → 浅色循环，记忆当前外观。
+- `pnpm build` 使用 Pagefind 1.5.2 在构建结束生成全文索引，`pnpm preview` 可使用搜索。开发模式无索引。结果指向独立博客，公开文章筛选与主页一致。
+- `/rss/` 为浏览器订阅预览（兼容不支持 XSLT 的 Chrome），`/rss.xml` 为 RSS 订阅地址，与搜索使用相同公开文章，正文内链接改为博客绝对地址。
+- 本地构建时可配置 `PUBLIC_HOME_URL=http://127.0.0.1:4173/` 与 `PUBLIC_BLOG_URL=http://127.0.0.1:4175`，正式构建须使用正式站点地址。具体对照见 `PURE-AUDIT.md`。

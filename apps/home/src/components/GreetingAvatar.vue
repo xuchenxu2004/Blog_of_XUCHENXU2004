@@ -6,7 +6,7 @@ const props = defineProps<{ lang: Locale }>();
 const t = copy[props.lang];
 const sayHello = ref(false);
 const initial = site.name.charAt(0).toUpperCase();
-const rest = site.name.slice(1);
+
 let timeout: ReturnType<typeof setTimeout> | undefined;
 
 function greet() {
@@ -23,7 +23,7 @@ onBeforeUnmount(() => { if (timeout) clearTimeout(timeout); });
     <div class="greeting-live" role="status" aria-live="polite" :class="{ 'greeting-visible': sayHello }">{{ sayHello ? t.helloMessage : '' }}</div>
     <button class="avatar avatar-button" type="button" :title="t.helloAction" :aria-label="t.helloAction" @click="greet">
       <img v-if="site.avatar" :src="site.avatar" width="92" height="92" alt="" />
-      <span v-else class="avatar-mark" aria-hidden="true"><span class="avatar-mark-initial">{{ initial }}</span><span class="avatar-mark-rest">{{ rest }}</span><span class="avatar-mark-dot">.</span></span>
+      <span v-else class="avatar-mark" aria-hidden="true"><span class="avatar-mark-initial">{{ initial }}</span></span>
     </button>
   </div>
 </template>

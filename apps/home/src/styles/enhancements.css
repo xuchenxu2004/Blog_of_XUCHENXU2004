@@ -133,3 +133,13 @@
   .pointer-effects, .snow-layer { display: none; }
   .glass-card:hover, .back-to-top:hover, .avatar-button:hover, .avatar-button:active { transform: none; }
 }
+
+/* Long site name in the preserved legacy photography theme. */
+.wordmark { font-size: clamp(14px, 1.5vw, 20px); letter-spacing: -.035em; }
+.hero-name { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.project-thumbnail > span { font-size: 14px; overflow-wrap: anywhere; }
+.about-profile-body h2 { overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .site-header .main-nav { display: none; }
+  .site-header .header-controls { margin-left: auto; }
+}

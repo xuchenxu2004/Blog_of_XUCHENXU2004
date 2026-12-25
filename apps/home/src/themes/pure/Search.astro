@@ -1,0 +1,43 @@
+---
+import Layout from './Layout.astro';
+import Icon from '../../components/Icon.astro';
+import { site, pagePath, type Locale } from '../../lib/site';
+const { lang } = Astro.props as { lang: Locale };
+const zh = lang === 'zh-CN';
+---
+<Layout {lang} page="search">
+  <main id="main" class="wrap pure-main search-main">
+    <div class="pure-content">
+      <a class="back-link" href={site.blog || pagePath(lang)}><Icon name="left" size={16}/>{zh ? '返回博客' : 'Back'}</a>
+      <h1>{zh ? '搜索' : 'Search'}</h1>
+      <div class="search-content">
+        <p>{zh ? '输入关键词或短语，搜索博客中的文章。' : 'Enter a search term or phrase to search the blog.'}</p>
+        {import.meta.env.DEV ? <p>{zh ? '开发模式不生成搜索索引，请使用构建后的预览。' : 'Search is available in the production preview.'}</p> : <>
+          <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+          <div id="site-search" data-lang={lang}></div>
+          <script is:inline src="/pagefind/pagefind-ui.js" defer></script>
+          <script is:inline>
+            window.addEventListener('DOMContentLoaded', () => {
+              const root = document.getElementById('site-search');
+              if (!root) return;
+              if (!window.PagefindUI) {
+                root.textContent = root.dataset.lang === 'zh-CN' ? '搜索暂不可用，请稍后刷新。' : 'Search is unavailable. Please refresh.';
+                return;
+              }
+              const zh = root.dataset.lang === 'zh-CN';
+              new window.PagefindUI({
+                element: '#site-search', bundlePath: '/pagefind/', baseUrl: '',
+                showImages: false, showSubResults: true,
+                ...(zh ? { translations: { placeholder:'搜索', clear_search:'清除', load_more:'加载更多', search_label:'搜索本站文章', zero_results:'没有找到与 [SEARCH_TERM] 相关的文章', many_results:'找到 [COUNT] 条与 [SEARCH_TERM] 相关的结果', one_result:'找到 1 条与 [SEARCH_TERM] 相关的结果', searching:'正在搜索 [SEARCH_TERM]…' } } : {}),
+                processResult(result) {
+                  // Pagefind emits the stored absolute blog URL. Do not rewrite origins.
+                  return result;
+                }
+              });
+            });
+          </script>
+        </>}
+      </div>
+    </div>
+  </main>
+</Layout>

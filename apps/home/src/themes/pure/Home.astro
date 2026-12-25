@@ -1,0 +1,74 @@
+---
+/** Adapted from the layout pattern of Astro Theme Pure (Apache-2.0).
+ * Maintains the existing XUCHENXU2004 home site links, content and bilingual navigation.
+ */
+import { getPublicPosts, postUrl } from './posts';
+import Layout from './Layout.astro';
+import Section from './Section.astro';
+import Icon from '../../components/Icon.astro';
+import GreetingAvatar from '../../components/GreetingAvatar.vue';
+import { copy, site, pagePath, getInterests, type Locale } from '../../lib/site';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = copy[lang];
+const zh = lang === 'zh-CN';
+const posts = (await getPublicPosts()).slice(0, 10);
+const portals = [
+  { title: t.blogTitle, text: t.blogText, href: site.blog, icon: 'pen' as const },
+  { title: t.knowledgeTitle, text: t.knowledgeText, href: site.knowledge, icon: 'book' as const },
+  { title: t.infoTitle, text: t.infoText, href: site.info, icon: 'archive' as const },
+  { title: 'GitHub', text: t.githubText, href: site.github, icon: 'github' as const },
+];
+
+---
+<Layout {lang}>
+  <main id="main" class="wrap pure-main">
+    <header id="home" class="profile-heading">
+      <GreetingAvatar client:load {lang}/>
+      <h1>{site.name}</h1>
+      <div class="profile-links">
+        <a href={site.github}><Icon name="github" size={17}/> GitHub</a>
+        <a href={site.source}><Icon name="code" size={17}/> {t.source}</a>
+      </div>
+      <a class="profile-cta" href={site.knowledge || "#space"}><span class="pulse" aria-hidden="true"></span>{t.knowledge}</a>
+    </header>
+    <div class="pure-content">
+      <Section id="about" title={t.aboutTitle}>
+        <p class="intro-text">{t.tagline}</p>
+        <p>{t.heroIntro}</p>
+        <p>{t.aboutIntro}</p>
+        <a class="section-more" href={pagePath(lang, 'about')}>{t.moreAbout}<Icon name="right" size={16}/></a>
+      </Section>
+      {site.blog && posts.length > 0 && <Section id="posts" title={zh ? '近期文章' : 'Recent posts'}>
+        <ul class="post-list">
+          {posts.map(post => <li><a href={postUrl(post.id)}>
+            <time datetime={post.data.date.toISOString().slice(0,10)}>{post.data.date.toISOString().slice(0,10)}</time>
+            <span>{post.data.title}</span><span class="post-arrow" aria-hidden="true"><Icon name="right" size={15}/></span>
+          </a></li>)}
+        </ul>
+        <a class="section-more" href={site.blog}>{zh ? '查看全部文章' : 'All posts'}<Icon name="right" size={16}/></a>
+      </Section>}
+      <Section id="space" title={t.spaceTitle}>
+        <div class="portal-grid">
+          {portals.map((item, i) => item.href ? <a class="portal-card" href={item.href}>
+            <img class="portal-cover" src={`/pure-covers/${i + 1}.avif`} alt="" loading="lazy" />
+            <span class="portal-copy"><strong>{item.title} <Icon name="arrow" size={17}/></strong><span>{item.text}</span></span>
+          </a> : <div class="portal-card unavailable"><span class="portal-icon"><Icon name={item.icon} size={23}/></span><span class="portal-copy"><strong>{item.title}</strong><span>{t.knowledgeStatus}</span></span></div>)}
+        </div>
+      </Section>
+      <Section id="projects" title={t.projectsTitle}>
+        <a class="project-card" href={site.source}>
+          <span class="project-mark" aria-hidden="true"><Icon name="code" size={28}/></span>
+          <span class="project-details"><strong>{t.projectTitle}</strong><span>{t.projectText}</span>
+            <span class="tech-list"><span>Astro</span><span>Vue</span><span>TypeScript</span></span>
+          </span><Icon name="arrow" size={17}/>
+        </a>
+      </Section>
+      <Section id="life" title={t.lifeTitle}>
+        <div class="interest-grid">
+          {getInterests(lang).map(item => <article class="interest"><Icon name={item.icon} size={21}/><h3>{item.title}</h3><p>{item.text}</p></article>)}
+        </div>
+      </Section>
+    </div>
+  </main>
+</Layout>

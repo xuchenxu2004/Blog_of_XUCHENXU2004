@@ -24,11 +24,11 @@ const interests = getInterests(lang);
           <div class="about-profile-cover">
             <div class="avatar about-profile-avatar" aria-hidden="true">
               {site.avatar ? <img src={site.avatar} alt="" width="98" height="98"/> :
-                <span class="avatar-mark"><span class="avatar-mark-initial">{site.name.charAt(0).toUpperCase()}</span><span class="avatar-mark-rest">{site.name.slice(1)}</span><span class="avatar-mark-dot">.</span></span>}
+                <span class="avatar-mark"><span class="avatar-mark-initial">{site.name.charAt(0).toUpperCase()}</span></span>}
             </div>
           </div>
           <div class="about-profile-body">
-            <h2>{site.name}<span class="profile-period">.</span></h2>
+            <h2>{site.name}</h2>
             <p>{t.tagline}</p>
             <a class="contact-link" href={site.github}><Icon name="github" size={19}/><span>GitHub</span><Icon name="arrow" size={15}/></a>
           </div>
